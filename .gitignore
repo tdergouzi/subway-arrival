@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# Xcode / iOS
+*.xcuserstate
+xcuserdata/
+DerivedData/
+build/
+.build/
+
+# Android / Gradle
+.gradle/
+local.properties
+*.apk
+*.aab
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Phase 0 raw large sensor logs (keep schema/samples, ignore raw trips)
+poc/data/raw/*.jsonl
+poc/data/raw/*.jsonl.gz
