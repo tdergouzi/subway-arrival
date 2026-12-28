@@ -1,0 +1,313 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B10000010000000000000001 /* SubwayLoggerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* SubwayLoggerApp.swift */; };
+		B10000020000000000000001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000020000000000000001 /* ContentView.swift */; };
+		B10000030000000000000001 /* SchemaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000030000000000000001 /* SchemaModels.swift */; };
+		B10000040000000000000001 /* JSONLFileWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000040000000000000001 /* JSONLFileWriter.swift */; };
+		B10000050000000000000001 /* DeadmanAlarmController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000050000000000000001 /* DeadmanAlarmController.swift */; };
+		B10000060000000000000001 /* SensorLoggerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000060000000000000001 /* SensorLoggerManager.swift */; };
+		B10000070000000000000001 /* GroundTruthTaggerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000070000000000000001 /* GroundTruthTaggerManager.swift */; };
+		B10000080000000000000001 /* CollectorTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000080000000000000001 /* CollectorTabView.swift */; };
+		B10000090000000000000001 /* TaggerTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000090000000000000001 /* TaggerTabView.swift */; };
+		B10000100000000000000001 /* FilesTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000100000000000000001 /* FilesTabView.swift */; };
+		B10000110000000000000001 /* silent_vibrate_only.caf in Resources */ = {isa = PBXBuildFile; fileRef = B20000120000000000000001 /* silent_vibrate_only.caf */; };
+		B10000120000000000000001 /* SubwayTaggingIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000130000000000000001 /* SubwayTaggingIntents.swift */; };
+		B10000130000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B20000140000000000000001 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B20000000000000000000001 /* SubwayLogger.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SubwayLogger.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000010000000000000001 /* SubwayLoggerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubwayLoggerApp.swift; sourceTree = "<group>"; };
+		B20000020000000000000001 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		B20000030000000000000001 /* SchemaModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchemaModels.swift; sourceTree = "<group>"; };
+		B20000040000000000000001 /* JSONLFileWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONLFileWriter.swift; sourceTree = "<group>"; };
+		B20000050000000000000001 /* DeadmanAlarmController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadmanAlarmController.swift; sourceTree = "<group>"; };
+		B20000060000000000000001 /* SensorLoggerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorLoggerManager.swift; sourceTree = "<group>"; };
+		B20000070000000000000001 /* GroundTruthTaggerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroundTruthTaggerManager.swift; sourceTree = "<group>"; };
+		B20000080000000000000001 /* CollectorTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectorTabView.swift; sourceTree = "<group>"; };
+		B20000090000000000000001 /* TaggerTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaggerTabView.swift; sourceTree = "<group>"; };
+		B20000100000000000000001 /* FilesTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesTabView.swift; sourceTree = "<group>"; };
+		B20000110000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B20000120000000000000001 /* silent_vibrate_only.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = silent_vibrate_only.caf; sourceTree = "<group>"; };
+		B20000130000000000000001 /* SubwayTaggingIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubwayTaggingIntents.swift; sourceTree = "<group>"; };
+		B20000140000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B30000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B40000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				B40000010000000000000001 /* SubwayLogger */,
+				B40000020000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B40000010000000000000001 /* SubwayLogger */ = {
+			isa = PBXGroup;
+			children = (
+				B20000010000000000000001 /* SubwayLoggerApp.swift */,
+				B20000020000000000000001 /* ContentView.swift */,
+				B20000110000000000000001 /* Info.plist */,
+				B20000140000000000000001 /* Assets.xcassets */,
+				B40000030000000000000001 /* Models */,
+				B40000040000000000000001 /* Services */,
+				B40000050000000000000001 /* Views */,
+				B40000060000000000000001 /* Resources */,
+			);
+			path = SubwayLogger;
+			sourceTree = "<group>";
+		};
+		B40000020000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B20000000000000000000001 /* SubwayLogger.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B40000030000000000000001 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B20000030000000000000001 /* SchemaModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		B40000040000000000000001 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B20000040000000000000001 /* JSONLFileWriter.swift */,
+				B20000050000000000000001 /* DeadmanAlarmController.swift */,
+				B20000060000000000000001 /* SensorLoggerManager.swift */,
+				B20000070000000000000001 /* GroundTruthTaggerManager.swift */,
+				B20000130000000000000001 /* SubwayTaggingIntents.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		B40000050000000000000001 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B20000080000000000000001 /* CollectorTabView.swift */,
+				B20000090000000000000001 /* TaggerTabView.swift */,
+				B20000100000000000000001 /* FilesTabView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		B40000060000000000000001 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B20000120000000000000001 /* silent_vibrate_only.caf */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B50000010000000000000001 /* SubwayLogger */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B80000020000000000000001 /* Build configuration list for PBXNativeTarget "SubwayLogger" */;
+			buildPhases = (
+				B60000010000000000000001 /* Sources */,
+				B30000010000000000000001 /* Frameworks */,
+				B70000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SubwayLogger;
+			productName = SubwayLogger;
+			productReference = B20000000000000000000001 /* SubwayLogger.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B90000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					B50000010000000000000001 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+				};
+			};
+			buildConfigurationList = B80000010000000000000001 /* Build configuration list for PBXProject "SubwayLogger" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				"zh-Hans",
+				Base,
+			);
+			mainGroup = B40000000000000000000001;
+			productRefGroup = B40000020000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B50000010000000000000001 /* SubwayLogger */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B70000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000110000000000000001 /* silent_vibrate_only.caf in Resources */,
+				B10000130000000000000001 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B60000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000010000000000000001 /* SubwayLoggerApp.swift in Sources */,
+				B10000020000000000000001 /* ContentView.swift in Sources */,
+				B10000030000000000000001 /* SchemaModels.swift in Sources */,
+				B10000040000000000000001 /* JSONLFileWriter.swift in Sources */,
+				B10000050000000000000001 /* DeadmanAlarmController.swift in Sources */,
+				B10000060000000000000001 /* SensorLoggerManager.swift in Sources */,
+				B10000070000000000000001 /* GroundTruthTaggerManager.swift in Sources */,
+				B10000080000000000000001 /* CollectorTabView.swift in Sources */,
+				B10000090000000000000001 /* TaggerTabView.swift in Sources */,
+				B10000100000000000000001 /* FilesTabView.swift in Sources */,
+				B10000120000000000000001 /* SubwayTaggingIntents.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		BB0000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		BB0000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		BB0000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = HVCYN6CHWG;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SubwayLogger/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tdergouzi.subwayarrival.logger;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		BB0000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = HVCYN6CHWG;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SubwayLogger/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tdergouzi.subwayarrival.logger;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B80000010000000000000001 /* Build configuration list for PBXProject "SubwayLogger" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB0000010000000000000001 /* Debug */,
+				BB0000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B80000020000000000000001 /* Build configuration list for PBXNativeTarget "SubwayLogger" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB0000030000000000000001 /* Debug */,
+				BB0000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B90000010000000000000001 /* Project object */;
+}

@@ -1,9 +1,9 @@
 # Phase 0 实地 PoC 验证与实施任务清单
 
-- **文档版本**：v0.3（回填 M0.5 提醒送达真机实测 Go 结论，更新防杀兜底至 AlarmKit 滚动预约）
-- **整理日期**：2026-12-25
+- **文档版本**：v0.4（收口为纯 iOS 单机 Phase 0，Android 采数与 P2/P3 整体延后至 Phase 2；补充单机 Action Button 锁屏盲打标）
+- **整理日期**：2026-12-28
 - **关联文档**：[01-prd.md](./01-prd.md)（v0.4）｜[02-tech-architecture.md](./02-tech-architecture.md)（v0.6）｜[03-fusion-engine-guide.md](./03-fusion-engine-guide.md)（v0.2）｜[方案评审意见](./reviews/2026-12-24-plan-review.md)｜[M0.5 实测记录](../poc/ios-alert-test/TEST_MATRIX.md)
-- **适用范围**：上海地铁首期底层可行性与准确度验证（Phase 0 双端摸底；Phase 1 MVP 优先聚焦 iOS 单线直达）
+- **适用范围**：上海地铁首期底层可行性与准确度验证（**Phase 0 与 Phase 1 MVP 均聚焦纯 iOS 单线直达**；Android 采数与正式版整体排入 Phase 2）
 
 ---
 
@@ -22,10 +22,10 @@ Phase 0 要回答的不是“离线能不能算准”，而是**“能不能真�
 - **算法框架（D1）**：1D 确定性网格贝叶斯滤波（显式区分 `TUNNEL_STOPPED` 冻结与 `CREEPING` 慢速推进）+ 连续式干扰降权对数似然融合 + 尾风险触发（轻提醒 `15~20s` 无回应自动升级强提醒；**漏报率严格只认强提醒**）；
 - **统一触发点（D2 修订）**：撤销原 `< 100s` 默认前移节点 A 方案，**全线默认统一在节点 B（前一站发车后）触发强提醒**，杜绝前一站开门强震致误下车；本阶段用秒级真值复核极短区间实际 `T_lead`；
 - **信号边界（D3）**：彻底不做声学识别与 BLE（含亮屏 BLE，不申请蓝牙权限）；保留气压计作可选硬件增强（无气压计 Android 自动降级）；
-- **设备、采样与节奏约束（D6 修订）**：
-  - **iOS**：1 台 `iPhone 15 Pro Max`（双联通实体 SIM 卡）→ 模式 A 采用 **同趟每 3 站轮换三档 `desiredAccuracy`** 测命中率，模式 B 采用 **整趟固定档位** 测功耗；沿用免费个人 Apple ID（7 天重签）；
-  - **Android**：借用 1 台 Android 真机 → 实测时优先拆借 iPhone 1 张联通副卡，并在**锁屏状态**完成 `CellInfo` 刷新周期摸底；
-  - **原始采样与坐标系**：模式 A 统一 **`100 Hz` IMU + WGS-84 坐标规范**；副机兼顾模式 A 7 按钮打标与**同趟高德地图到站提醒记录**。
+- **设备、采样与节奏约束（D6 收口为纯 iOS 单机）**：
+  - **iOS 单机（`iPhone 15 Pro Max`）**：模式 A 采用 **同趟每 3 站轮换三档 `desiredAccuracy`** 测命中率，模式 B 采用 **整趟固定档位** 测功耗；沿用免费个人 Apple ID（7 天重签）；
+  - **Android 整体延后至 Phase 2**：当前无 Android 实测设备，Phase 0 不再投入 Android 采集器与 `CellInfo` 跑测，日志协议保留 `cell`/`wifi` 扩展位；
+  - **原始采样、坐标系与单机无污染打标**：模式 A 统一 **`100 Hz` IMU + WGS-84 坐标规范**；主采集与真值 `gt` 同文件合流（0 时钟偏差）：`pocket` 姿态通过 iPhone 15 Pro Max **实体操作按钮（Action Button + `AppIntent`）**锁屏不掏手机盲打标，`hand` 姿态用页内快捷打标条，同机后台可开启高德地图到站语音提醒并顺手记录 `amap_alert`。
 
 ### 1.3 Phase 0 明确不做（严格防范围蔓延）
 
@@ -49,12 +49,12 @@ Phase 0 要回答的不是“离线能不能算准”，而是**“能不能真�
 | 里程碑 | 核心目标 | 预计投入 | 关键产出 |
 | :--- | :--- | :--- | :--- |
 | **M0.5：提醒送达实测** | 室内真机测透 iOS 锁屏/切屏/静音/专注/耳机下能否真正叫醒人 | **已完成（Go）** | [M0.5 实测矩阵](../poc/ios-alert-test/TEST_MATRIX.md)（2026-12-25 已定案 PRD 第 7 节） |
-| **M0：协议与环境冻结** | 统一 `100 Hz` IMU + `WGS-84` 日志格式、规划 `poc/` 目录 | 0.5 天 | `JSONL Schema v1` 规范文档、仓库 `poc/` 目录骨架 |
-| **M1：双端采集器开发** | 做出稳定落盘 `100 Hz` 原始流 + 三档轮换 + 副机打标的调试 App | 2~3 天 | `ios-logger`、`android-logger`（可选 `watch-tagger`） |
-| **M2：室内与地面预检** | 排查 `100 Hz` 锁屏断流、Android 锁屏 `CellInfo`、双机 WGS-84 坐标对齐 | 0.5 天 | 5 项预检（P1~P5）全部绿灯记录（不过关不上地铁） |
-| **M3-A：开发调参集采数** | 按 5 组线路采足首批 `12~14` 趟真值样本（副机同步记高德）+ 模式 B 压测 | 4~5 天（碎片化） | 开发调参集原始日志、高德对照记录、黑屏/刷视频耗电截图 |
+| **M0：协议与环境冻结** | 统一 `100 Hz` IMU + `WGS-84` 日志格式、规划 `poc/` 目录 | **已完成** | [LOG_SCHEMA_V1.md](../poc/schema/LOG_SCHEMA_V1.md)、仓库 `poc/` 目录骨架 |
+| **M1：iOS 采集器开发** | 做出稳定落盘 `100 Hz` 原始流 + 三档轮换 + 单机 Action Button 盲打标的 iOS 调试 App | **已完成** | [poc/ios-logger](../poc/ios-logger/)（含单机同文件打标 + 副机 Tab） |
+| **M2：室内与地面预检** | 排查 iOS `100 Hz` 锁屏断流、Action Button 锁屏盲打标落盘、地面 WGS-84 坐标对齐 | **已完成（全绿）** | P1 / P4 / P5 全部 PASS（2026-12-28，P2/P3 延后至 Phase 2） |
+| **M3-A：开发调参集采数** | 按 5 组线路采足首批 `10~12` 趟 iOS 真值样本（同步记高德）+ 模式 B 压测 | 3~4 天（碎片化） | 开发调参集原始日志、高德对照记录、黑屏/刷视频耗电截图 |
 | **M4-A：离线标定与冻结** | Python 跑通 HSMM、完成 100/50/25 Hz 消融与 LOTO-CV，**冻结参数** | 2 天 | 离线评估引擎、**冻结版 `calibrated_params.json`**、上线 IMU 频率结论 |
-| **M3-B：独立盲测集采数** | 冻结参数后在新日期独立补采 `6~8` 趟全新行程（覆盖三姿态与临停） | 2~3 天（碎片化） | 独立盲测验收集（严禁用于回溯调参） |
+| **M3-B：独立盲测集采数** | 冻结参数后在新日期独立补采 `6~8` 趟全新 iOS 行程（覆盖三姿态与临停） | 2~3 天（碎片化） | 独立盲测验收集（严禁用于回溯调参） |
 | **M5：盲测终评与拍板** | 用冻结参数在盲测集跑一次终评，输出分姿态/双基线报表与 Go/No-Go 决议 | 0.5 天 | `05-phase0-poc-report.md`、Phase 1 移交资产包 |
 
 ---
@@ -78,7 +78,7 @@ Phase 0 要回答的不是“离线能不能算准”，而是**“能不能真�
 
 ### M0：协议与基础环境冻结
 
-- [ ] **T0.1 冻结统一 JSONL 日志协议（`poc/schema/LOG_SCHEMA_V1.md`）**
+- [x] **T0.1 冻结统一 JSONL 日志协议（`poc/schema/LOG_SCHEMA_V1.md`）**
   - 统一文件命名：`trip_{YYYYMMDD}_{HHMM}_{ios|android}_{line}_{modeA|modeB_dark|modeB_video}_{posture}.jsonl`（真值副机文件后缀 `_gt.jsonl`）；
   - 统一每行均携带 `type`、`monotonic_ns`（单调递增时钟，算相对间隔防系统校时跳变）、`epoch_ms`（UTC 毫秒时间戳，供双机对齐）；
   - **显式坐标系约定**：所有 `loc` 记录与离线静态拓扑**统一使用 `WGS-84`**（在 `meta` 中记录 `coord_sys: "WGS-84"`，严禁与国内地图 GCJ-02 混用）；
@@ -93,25 +93,24 @@ Phase 0 要回答的不是“离线能不能算准”，而是**“能不能真�
     8. `sys`：`screenLocked`, `lifecycle`, `lowPowerMode`, `thermalState`, `network`, `locError`, `accuracySwitched`；
     9. `hb`（1 Hz）：后台保活心跳序列号（用于检测挂起/断流/被杀）；
     10. `gt`（模式 A 独立副机真值）：7 类事件（`enter_gate`, `exit_gate`, `station_stop`, `station_depart`, `tunnel_stop_start`, `tunnel_stop_end`, `transfer_mark`）+ 自动递增站名/站序 + `undo` 撤回标记 + 可选竞品对照事件 `amap_alert`（记录同趟高德地图触发到站提醒的时刻）。
-- [ ] **T0.2 初始化 `poc/` 目录结构与 `.gitignore`**
-  - 规划 `poc/schema/`、`poc/ios-alert-test/`、`poc/ios-logger/`、`poc/android-logger/`、`poc/offline-eval/`、`poc/data/`（在 `.gitignore` 中忽略 `poc/data/raw/*.jsonl` 防止大体积原始日志污染 Git）。
-- [ ] **T0.3 核对真机与调试工具链**
-  - 确认 Mac 上 Xcode 可用免费个人 Apple ID 真机编译安装到 `iPhone 15 Pro Max`；
-  - 确认借来的 Android 真机开启 USB 调试、Android Studio / `adb` 可正常安装与拉取文件，并准备取卡针（方便实测 Android 时拆借 iPhone 副卡）。
+- [x] **T0.2 初始化 `poc/` 目录结构与 `.gitignore`**
+  - 规划 `poc/schema/`、`poc/ios-alert-test/`、`poc/ios-logger/`、`poc/offline-eval/`、`poc/data/`（在 `.gitignore` 中忽略 `poc/data/raw/*.jsonl` 防止大体积原始日志污染 Git）。
+- [x] **T0.3 核对真机与调试工具链**
+  - 已确认 Mac 上 Xcode 26.6 可用免费个人 Apple ID（Team `HVCYN6CHWG`）真机编译安装到 `iPhone 15 Pro Max`。
 
 ---
 
-### M1：双端极简 `100 Hz` 原始日志采集器开发
+### M1：iOS 极简 `100 Hz` 原始日志采集器开发（✅ 已完成）
 
 #### T1.1 iOS 原始日志采集器（`poc/ios-logger`，SwiftUI）
-- [ ] **主采集 Tab**
+- [x] **主采集 Tab + 单机无污染打标（`AppIntents` Action Button）**
   - 行程元信息快速点选（线路、方向、时段、姿态、老/新车型、模式 A / 模式 B-黑屏 / 模式 B-刷视频、开发集/盲测集标签）；
   - IMU 采样率切换器：模式 A 默认 **`100 Hz`**，模式 B 可选上线候选频率（`100 / 50 / 25 Hz`）；
   - `desiredAccuracy` 配置器：支持**模式 A 同趟每 3 站循环轮换三档**（`Best` → `NearestTenMeters` → `HundredMeters`，可按定时或辅助触发并写入 `accuracySwitched` 日志）以及**模式 B 单档锁定**；
   - 后台保活与防杀配置：`UIBackgroundModes: location` + `audio`、`allowsBackgroundLocationUpdates = true`、`pausesLocationUpdatesAutomatically = false`、`activityType = .otherNavigation`、`showsBackgroundLocationIndicator = true`、iOS 17+ 持有 `CLBackgroundActivitySession`，并内置**滚动本地通知保险丝**（每 30s 刷新预约通知，在模式 B-刷视频中验证防杀兜底）；
   - 采集流接入：`CoreMotion`（`100 Hz` `CMDeviceMotion`）、`CMAltimeter`、`CMMotionActivityManager` + `CMPedometer`、`CLLocationManager` 全量原始回调、1 Hz 后台保活定时器、锁屏/温控/低电量/网络可达性监听；
   - 稳健落盘：串行后台队列批量缓冲追加写入 `.jsonl`（每 1~2 秒 flush 一次，支持 100 Hz 写入零丢帧），支持系统分享 / AirDrop 导出。
-- [ ] **内置「副机打标模式」Tab（当 Android 作为主采集机时，iPhone 切到此页打标）**
+- [x] **内置「副机打标模式」Tab（预留，有第二台 iPhone 时可直接启用）**
   - 顶部显示当前线路、下一预期站名与系统对时状态；
   - 7 个防误触大按钮 + **「高德提醒已响（`amap_alert`）」**记录按钮 + **「撤回上一条」**按钮，点击短震并实时写入 `_gt.jsonl`。
 
@@ -120,27 +119,19 @@ Phase 0 要回答的不是“离线能不能算准”，而是**“能不能真�
   - 7 按钮滚动/分页布局，纯本地记录 `epoch_ms`，不唤醒主采集机屏幕、不扰动主采集机 IMU；
   - 行程结束后通过 `WatchConnectivity` 传回 iPhone 打包导出。
 
-#### T1.3 Android 原始日志采集器（`poc/android-logger`，Kotlin）
-- [ ] **主采集 Tab + 前台保活服务**
-  - 声明 `FOREGROUND_SERVICE_LOCATION` 及 `foregroundServiceType="location"`，绑定不可侧滑清除的常驻进度通知；
-  - 追踪期间按需持有轻量 `PARTIAL_WAKE_LOCK`，并配置 `AlarmManager` 滚动兜底闹钟，行程结束立即释放；
-  - 首页提供国产 ROM 一键直达按钮（请求 `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` + 跳转厂商应用后台策略页）；
-  - 采集流接入：`SensorManager`（**模式 A `100 Hz`（`10000 μs`）** `TYPE_LINEAR_ACCELERATION` / `TYPE_GRAVITY` / `TYPE_GYROSCOPE`，模式 B 可切候选频率）、硬件探测可选 `TYPE_PRESSURE`、`TYPE_STEP_COUNTER`、`FusedLocationProviderClient` 全量回调、`TelephonyManager.requestCellInfoUpdate`（记录每次真实回调时间以量化锁屏节流）、`WifiManager` 扫描（计算 `isLAA`）、`BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER`（`μAh` 精确电量）、1 Hz 心跳与状态流；
-  - 支持系统分享及 `adb pull` 导出 `.jsonl`。
-- [ ] **内置「副机打标模式」Tab（当 iPhone 作为主采集机时，Android 切到此页打标）**
-  - 与 iOS 端保持完全一致的按钮布局（含 `amap_alert` 竞品对照按钮）与 `_gt.jsonl` 格式。
+#### T1.3 Android 原始日志采集器（延后至 Phase 2）
+- [ ] *已暂缓*：当前聚焦纯 iOS Phase 0 与 Phase 1 MVP，待启动 Phase 2 Android 版时再按 `LOG_SCHEMA_V1.md` 补齐 Android 采集器。
 
 ---
 
-### M2：出发前室内与地面 15 分钟预检（Pre-flight Check）
+### M2：出发前室内与地面 15 分钟预检（Pre-flight Check — 纯 iOS 版）
 
-> **硬性规则**：以下 5 项预检全部绿灯后才正式上地铁跑测，避免白跑无效数据。
+> **硬性规则**：以下 3 项 iOS 预检（P1、P4、P5）全部绿灯后才正式上地铁跑测（原 P2/P3 为 Android 专属，已随 Android 延后至 Phase 2）。
 
-- [ ] **P1（iOS `100 Hz` 锁屏保活检验）**：iPhone 15 Pro Max 开启主采集（`100 Hz` IMU）并锁屏静置 15 分钟，导出 JSONL 验证：`hb` 1 Hz 间隔全程 `≤ 2s`（0 断流）、`imu` 实测频率 `95~100 Hz` 无明显丢帧、`baro` 与 `loc` 回调均有落盘。
-- [ ] **P2（Android `100 Hz` 锁屏抗杀与硬件摸底）**：借来的 Android 机按国产 ROM 引导设置后锁屏静置 15 分钟，验证不被杀后台、`hb` 0 断流、`imu` 实测频率达标、记录是否具备气压计硬件及 `μAh` 精确电量读数是否有效。
-- [ ] **P3（Android 锁屏态有/无 SIM 卡 `CellInfo` 节流预检）**：同一地点分别测试借来的 Android 机在「无卡」与「插入 iPhone 联通副卡」两种状态、**且明确在锁屏状态下连续静置 5 分钟**，记录 `CellInfo` 的真实刷新周期（核验 AOSP ~10s 锁屏节流在目标 ROM 上的实际表现）、服务小区与邻区数量，据此敲定 Android 实地跑测插卡方案。
-- [ ] **P4（模式 A 双机对时预检）**：两台手机联网（或 Android 连 iPhone 热点）完成自动对时后，在桌面同时按下打标按钮，校验两边 `epoch_ms` 偏差 `< 1s`。
-- [ ] **P5（双机地面已知站点 WGS-84 坐标系核对）**：在地面开阔地铁站口（如任意已知出入口）分别用 iPhone 与 Android 采集定位点，与已换算为 **WGS-84** 的拓扑站台坐标比对距离——两台设备误差均应 `< 30~50m`（若某台固定偏移 `~480m`，立即查明是否误用 GCJ-02 或国内定位 SDK 并在入库前纠正）。
+- [x] **P1（iOS `100 Hz` 锁屏保活检验 — ✅ 2026-12-28 通过）**：实测 `905.3s`（15.09 min）锁屏静置，**`hb` 最大间隔 `1102 ms`（0 断流）**、`imu` `90,261` 条（**`99.70 Hz`**）、`baro` `851` 条、`motion` `262` 条、`loc` `490` 条、三档轮换 `best → ten_m → hundred_m` 准时自动触发 2 次、`AlarmKit` 防杀续期 `37/37` 全成功、电量 `95% → 95%`。
+- [ ] ~~**P2 / P3（Android 抗杀与锁屏 `CellInfo` 节流）**~~：*Phase 2 暂缓*。
+- [x] **P4（单机 Action Button 锁屏盲打标检验 — ✅ 2026-12-28 通过）**：在 `screenLocked == true` 锁屏后台期间（`t = 854.3s`、`t = 874.3s`），两次盲按实体操作按钮成功写入 `station_stop` + `station_depart`（`source: "action_button"`），**全程零解锁、零拉起前台、零 IMU 断流**。
+- [x] **P5（iPhone 地面已知站点 WGS-84 坐标系核对 — ✅ 2026-12-28 通过）**：在虹口足球场站 8 号线地面出入口采集 `58` 个定位点（`trip_20261228_1452_ios_preflight_modeA_pocket.jsonl`），实测中位坐标 **`31.271681, 121.473885`**（`hAcc` 中位 `14.3m`、最小 `4.7m`，延迟中位 `87ms`），精准落在 8 号线站体/南侧出入口 WGS-84 范围内（与 3/8 换乘中心仅 `ΔE = -27m, ΔN = -122m`，完全排除上海 `~480m` GCJ-02 偏移）。
 
 ---
 
@@ -169,15 +160,15 @@ Phase 0 要回答的不是“离线能不能算准”，而是**“能不能真�
 
 #### 3.3 两阶段样本量与数据切分门槛
 
-- [ ] **M3-A 开发调参集（共 `12~14` 趟，iOS `≥ 7~8` 趟 + Android `≥ 5~6` 趟）**：
-  - 覆盖 5 组线路及三类姿态（`hand` / `pocket` / `bag` 各 `≥ 25%`），累计 `≥ 100` 个站间区间，含早高峰临停 `≥ 6` 次、极短区间 `≥ 10` 次、16 号线大站车 `≥ 1` 趟；
+- [ ] **M3-A 开发调参集（纯 iOS 共 `10~12` 趟）**：
+  - 覆盖 5 组线路及三类姿态（`hand` / `pocket` 为主力，辅以 `bag`），累计 `≥ 80~100` 个站间区间，含早高峰临停 `≥ 6` 次、极短区间 `≥ 10` 次、16 号线大站车 `≥ 1` 趟；
   - 完成 M4-A 调参并**冻结 `calibrated_params.json`** 后，方可进入 M3-B；
-- [ ] **M3-B 独立盲测验收集（全新日期补采 `6~8` 趟，以 iOS 为主 `≥ 4~5` 趟 + Android `≥ 2~3` 趟）**：
-  - 必须覆盖三类持机姿态（含**手持刷手机 `≥ 2` 趟**）、早高峰临停 `≥ 4` 次、极短区间 `≥ 5` 次、16 号线大站车 `≥ 1` 趟、同趟高德对照记录 `≥ 4` 趟；
-  - 合并全集总规模达到 **`≥ 18~22` 趟、累计 `≥ 150` 个有效站间区间**；
-- [ ] **模式 B 保活与功耗压测**：
-  - [ ] 模式 B1（黑屏静置 `45~60min`）：按 M4-A 筛出的 1~2 个候选精度档位与上线 IMU 频率，每端完成 `≥ 2~3` 趟固定档位压测；
-  - [ ] 模式 B2（边刷短视频 `30~45min`）：iOS 完成 `≥ 2` 趟高内存压力抗杀与滚动本地通知兜底验证。
+- [ ] **M3-B 独立盲测验收集（纯 iOS 全新日期补采 `6~8` 趟）**：
+  - 必须覆盖三类持机姿态（含**手持刷手机 `≥ 2` 趟**、**裤兜 Action Button 盲打 `≥ 2` 趟**）、早高峰临停 `≥ 4` 次、极短区间 `≥ 5` 次、16 号线大站车 `≥ 1` 趟、同趟高德对照记录 `≥ 4` 趟；
+  - 合并全集总规模达到 **`≥ 16~20` 趟、累计 `≥ 140` 个有效站间区间**；
+- [ ] **模式 B 保活与功耗压测（纯 iOS）**：
+  - [ ] 模式 B1（黑屏静置 `45~60min`）：按 M4-A 筛出的 1~2 个候选精度档位与上线 IMU 频率，完成 `≥ 2~3` 趟固定档位压测（含 `bag` / `pocket` 真实耗电）；
+  - [ ] 模式 B2（边刷短视频 `30~45min`）：完成 `≥ 2` 趟高内存压力抗杀与 `AlarmKit` 滚动保险丝兜底验证。
 
 > **实操备忘**：免费个人 Apple ID 签名有效期为 **7 天**，建议每周日晚上连 Mac 顺手重新 Run 一次刷新签名，避免周一早高峰上地铁前闪退无法打开。
 
