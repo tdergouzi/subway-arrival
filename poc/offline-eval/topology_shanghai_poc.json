@@ -1,0 +1,772 @@
+{
+  "schema_version": "1.0",
+  "coord_sys": "WGS-84",
+  "city": "Shanghai",
+  "updated_at": "2026-12-28",
+  "notes": [
+    "All station coordinates strictly use WGS-84 (sourced from OSM/Wikidata and cross-verified against official track chainage and M2 P5 iPhone ground-truth WGS-84 fix at Hongkou Football Stadium L8).",
+    "Never mix GCJ-02 coordinates from Amap/Baidu/Apple China maps (Shanghai GCJ-02 offset is ~480m ESE).",
+    "Initial run_time_s and dwell_s priors are derived from official Shanghai Metro track distances and timetable totals, to be refined by M3-A real commute logs."
+  ],
+  "defaults": {
+    "short_segment_threshold_s": 100,
+    "regular_dwell_s": {
+      "peak_nominal": 30,
+      "peak_std": 8,
+      "offpeak_nominal": 25,
+      "offpeak_std": 6,
+      "max_s": 60
+    },
+    "major_transfer_dwell_s": {
+      "peak_nominal": 50,
+      "peak_std": 15,
+      "offpeak_nominal": 35,
+      "offpeak_std": 10,
+      "max_s": 90
+    }
+  },
+  "lines": {
+    "L1": {
+      "line_id": "L1",
+      "name": "上海地铁1号线",
+      "aliases": ["L1", "1", "1号线"],
+      "status": "active_poc",
+      "coverage": "人民广场 ↔ 彭浦新村（覆盖老线地下↔高架出入口转换、市中心极短区间、人民广场换乘大站）",
+      "train_characteristics": "老旧A型车为主（部分增购新车），老车机械抖动显著，适合验证100Hz轮轨多频带鲁棒性",
+      "shared_corridor_notes": "单线独立运行；上海马戏城—汶水路区间由地下爬坡出地面进入共和新路高架段",
+      "stations": [
+        {
+          "station_id": "L1_人民广场",
+          "name": "人民广场",
+          "en_name": "People's Square",
+          "order": 0,
+          "lat": 31.235018,
+          "lon": 121.469364,
+          "coord_source": "wgs84_verified_via_track_chainage",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": ["L1", "L2", "L8"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 55,
+            "peak_std": 15,
+            "offpeak_nominal": 40,
+            "offpeak_std": 10,
+            "max_s": 90
+          },
+          "shared_lines": ["L1"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L1_新闸路",
+          "name": "新闸路",
+          "en_name": "Xinzha Road",
+          "order": 1,
+          "lat": 31.240560,
+          "lon": 121.463060,
+          "coord_source": "osm_wgs84",
+          "morphology": "underground",
+          "is_transfer": false,
+          "transfer_lines": [],
+          "is_major_transfer": false,
+          "dwell_s": {
+            "peak_nominal": 30,
+            "peak_std": 8,
+            "offpeak_nominal": 25,
+            "offpeak_std": 6,
+            "max_s": 60
+          },
+          "shared_lines": ["L1"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L1_汉中路",
+          "name": "汉中路",
+          "en_name": "Hanzhong Road",
+          "order": 2,
+          "lat": 31.243610,
+          "lon": 121.454170,
+          "coord_source": "osm_wgs84",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": ["L1", "L12", "L13"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 42,
+            "peak_std": 12,
+            "offpeak_nominal": 32,
+            "offpeak_std": 8,
+            "max_s": 90
+          },
+          "shared_lines": ["L1"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L1_上海火车站",
+          "name": "上海火车站",
+          "en_name": "Shanghai Railway Station (L1 South Square)",
+          "order": 3,
+          "lat": 31.249813,
+          "lon": 121.450979,
+          "coord_source": "wgs84_verified_via_track_chainage",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": ["L1", "L3", "L4"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 50,
+            "peak_std": 15,
+            "offpeak_nominal": 38,
+            "offpeak_std": 10,
+            "max_s": 90
+          },
+          "shared_lines": ["L1"],
+          "is_branch_junction": false,
+          "note": "1号线站台位于铁路南广场地下，与北广场3/4号线高架站台相距约295m"
+        },
+        {
+          "station_id": "L1_中山北路",
+          "name": "中山北路",
+          "en_name": "North Zhongshan Road",
+          "order": 4,
+          "lat": 31.261110,
+          "lon": 121.454440,
+          "coord_source": "osm_wgs84",
+          "morphology": "underground",
+          "is_transfer": false,
+          "transfer_lines": [],
+          "is_major_transfer": false,
+          "dwell_s": {
+            "peak_nominal": 32,
+            "peak_std": 8,
+            "offpeak_nominal": 25,
+            "offpeak_std": 6,
+            "max_s": 60
+          },
+          "shared_lines": ["L1"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L1_延长路",
+          "name": "延长路",
+          "en_name": "Yanchang Road",
+          "order": 5,
+          "lat": 31.273060,
+          "lon": 121.450830,
+          "coord_source": "osm_wgs84",
+          "morphology": "underground",
+          "is_transfer": false,
+          "transfer_lines": [],
+          "is_major_transfer": false,
+          "dwell_s": {
+            "peak_nominal": 32,
+            "peak_std": 8,
+            "offpeak_nominal": 25,
+            "offpeak_std": 6,
+            "max_s": 60
+          },
+          "shared_lines": ["L1"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L1_上海马戏城",
+          "name": "上海马戏城",
+          "en_name": "Shanghai Circus World",
+          "order": 6,
+          "lat": 31.281180,
+          "lon": 121.447540,
+          "coord_source": "osm_wgs84",
+          "morphology": "underground",
+          "is_transfer": false,
+          "transfer_lines": [],
+          "is_major_transfer": false,
+          "dwell_s": {
+            "peak_nominal": 32,
+            "peak_std": 8,
+            "offpeak_nominal": 25,
+            "offpeak_std": 6,
+            "max_s": 60
+          },
+          "shared_lines": ["L1"],
+          "is_branch_junction": false,
+          "note": "地下段北端最后一站，出站向北即爬坡进入共和新路高架"
+        },
+        {
+          "station_id": "L1_汶水路",
+          "name": "汶水路",
+          "en_name": "Wenshui Road",
+          "order": 7,
+          "lat": 31.294440,
+          "lon": 121.445560,
+          "coord_source": "osm_wgs84",
+          "morphology": "elevated",
+          "is_transfer": false,
+          "transfer_lines": [],
+          "is_major_transfer": false,
+          "dwell_s": {
+            "peak_nominal": 35,
+            "peak_std": 9,
+            "offpeak_nominal": 28,
+            "offpeak_std": 7,
+            "max_s": 60
+          },
+          "shared_lines": ["L1"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L1_彭浦新村",
+          "name": "彭浦新村",
+          "en_name": "Pengpu Xincun",
+          "order": 8,
+          "lat": 31.308060,
+          "lon": 121.444170,
+          "coord_source": "osm_wgs84",
+          "morphology": "elevated",
+          "is_transfer": false,
+          "transfer_lines": [],
+          "is_major_transfer": false,
+          "dwell_s": {
+            "peak_nominal": 35,
+            "peak_std": 9,
+            "offpeak_nominal": 28,
+            "offpeak_std": 7,
+            "max_s": 60
+          },
+          "shared_lines": ["L1"],
+          "is_branch_junction": false
+        }
+      ],
+      "segments": [
+        {
+          "segment_id": "L1_人民广场__新闸路",
+          "from_station": "人民广场",
+          "to_station": "新闸路",
+          "distance_m": 920,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 86,
+            "peak_std": 12,
+            "offpeak_nominal": 80,
+            "offpeak_std": 8
+          },
+          "is_short_segment": true,
+          "shared_lines": ["L1"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L1_新闸路__汉中路",
+          "from_station": "新闸路",
+          "to_station": "汉中路",
+          "distance_m": 975,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 90,
+            "peak_std": 12,
+            "offpeak_nominal": 83,
+            "offpeak_std": 8
+          },
+          "is_short_segment": true,
+          "shared_lines": ["L1"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L1_汉中路__上海火车站",
+          "from_station": "汉中路",
+          "to_station": "上海火车站",
+          "distance_m": 799,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 80,
+            "peak_std": 12,
+            "offpeak_nominal": 74,
+            "offpeak_std": 8
+          },
+          "is_short_segment": true,
+          "shared_lines": ["L1"],
+          "express_skip_allowed": false,
+          "note": "极短区间（799m），重点观测节点B实测T_lead"
+        },
+        {
+          "segment_id": "L1_上海火车站__中山北路",
+          "from_station": "上海火车站",
+          "to_station": "中山北路",
+          "distance_m": 1371,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 114,
+            "peak_std": 15,
+            "offpeak_nominal": 106,
+            "offpeak_std": 10
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L1"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L1_中山北路__延长路",
+          "from_station": "中山北路",
+          "to_station": "延长路",
+          "distance_m": 1482,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 120,
+            "peak_std": 15,
+            "offpeak_nominal": 112,
+            "offpeak_std": 10
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L1"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L1_延长路__上海马戏城",
+          "from_station": "延长路",
+          "to_station": "上海马戏城",
+          "distance_m": 996,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 92,
+            "peak_std": 12,
+            "offpeak_nominal": 85,
+            "offpeak_std": 8
+          },
+          "is_short_segment": true,
+          "shared_lines": ["L1"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L1_上海马戏城__汶水路",
+          "from_station": "上海马戏城",
+          "to_station": "汶水路",
+          "distance_m": 1433,
+          "morphology": "elevated",
+          "morphology_transition": "underground_to_elevated",
+          "run_time_s": {
+            "peak_nominal": 120,
+            "peak_std": 15,
+            "offpeak_nominal": 112,
+            "offpeak_std": 10
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L1"],
+          "express_skip_allowed": false,
+          "note": "地下↔高架洞口过渡段（上海马戏城北侧出洞口爬坡上共和新路高架），气压与GNSS快速切换"
+        },
+        {
+          "segment_id": "L1_汶水路__彭浦新村",
+          "from_station": "汶水路",
+          "to_station": "彭浦新村",
+          "distance_m": 1563,
+          "morphology": "elevated",
+          "run_time_s": {
+            "peak_nominal": 122,
+            "peak_std": 14,
+            "offpeak_nominal": 115,
+            "offpeak_std": 10
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L1"],
+          "express_skip_allowed": false
+        }
+      ],
+      "express_edges": []
+    },
+    "L34": {
+      "line_id": "L34",
+      "name": "上海地铁3号线（含3/4号线共线段）",
+      "aliases": ["L34", "L3", "L4", "3", "3号线", "3/4号线"],
+      "status": "active_poc",
+      "coverage": "上海火车站 ↔ 宝山路（3/4共线北端分叉） ↔ 东宝兴路 ↔ 虹口足球场（全高架）",
+      "train_characteristics": "高架露天运行，GNSS信号优良；上海火车站—宝山路为3/4共线段，宝山路站东侧咽喉道岔早高峰易排队缓行",
+      "shared_corridor_notes": "上海火车站—宝山路为3/4共线区段；过宝山路后3号线继续向北至东宝兴路、虹口足球场，4号线分叉向东往海伦路",
+      "stations": [
+        {
+          "station_id": "L34_上海火车站",
+          "name": "上海火车站",
+          "en_name": "Shanghai Railway Station (L3/L4 North Square)",
+          "order": 0,
+          "lat": 31.251515,
+          "lon": 121.453354,
+          "coord_source": "wgs84_verified_via_track_chainage",
+          "morphology": "ground",
+          "is_transfer": true,
+          "transfer_lines": ["L1", "L3", "L4"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 50,
+            "peak_std": 15,
+            "offpeak_nominal": 38,
+            "offpeak_std": 10,
+            "max_s": 90
+          },
+          "shared_lines": ["L3", "L4"],
+          "is_branch_junction": false,
+          "note": "3/4号线站台位于铁路北广场地面/浅高架层，与南广场1号线站台相距约295m"
+        },
+        {
+          "station_id": "L34_宝山路",
+          "name": "宝山路",
+          "en_name": "Baoshan Road",
+          "order": 1,
+          "lat": 31.253333,
+          "lon": 121.471389,
+          "coord_source": "osm_wgs84",
+          "morphology": "elevated",
+          "is_transfer": true,
+          "transfer_lines": ["L3", "L4"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 45,
+            "peak_std": 14,
+            "offpeak_nominal": 35,
+            "offpeak_std": 10,
+            "max_s": 90
+          },
+          "shared_lines": ["L3", "L4"],
+          "is_branch_junction": true,
+          "junction_info": {
+            "shared_with": ["L3", "L4"],
+            "branch_after_toward_north": {
+              "L3": "东宝兴路",
+              "L4": "海伦路"
+            },
+            "note": "3/4号线共线北端分叉站：共线段内强绑定建单线路先验，过站后以下游锚点核验是否误乘4号线"
+          }
+        },
+        {
+          "station_id": "L34_东宝兴路",
+          "name": "东宝兴路",
+          "en_name": "Dongbaoxing Road",
+          "order": 2,
+          "lat": 31.261830,
+          "lon": 121.475710,
+          "coord_source": "osm_wgs84",
+          "morphology": "elevated",
+          "is_transfer": false,
+          "transfer_lines": [],
+          "is_major_transfer": false,
+          "dwell_s": {
+            "peak_nominal": 30,
+            "peak_std": 8,
+            "offpeak_nominal": 25,
+            "offpeak_std": 6,
+            "max_s": 60
+          },
+          "shared_lines": ["L3"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L34_虹口足球场",
+          "name": "虹口足球场",
+          "en_name": "Hongkou Football Stadium (L3 Elevated)",
+          "order": 3,
+          "lat": 31.272780,
+          "lon": 121.474170,
+          "coord_source": "osm_wgs84",
+          "morphology": "elevated",
+          "is_transfer": true,
+          "transfer_lines": ["L3", "L8"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 48,
+            "peak_std": 14,
+            "offpeak_nominal": 35,
+            "offpeak_std": 10,
+            "max_s": 90
+          },
+          "shared_lines": ["L3"],
+          "is_branch_junction": false,
+          "note": "3号线高架站台，位于8号线地下站台东北侧约80m"
+        }
+      ],
+      "segments": [
+        {
+          "segment_id": "L34_上海火车站__宝山路",
+          "from_station": "上海火车站",
+          "to_station": "宝山路",
+          "distance_m": 2017,
+          "morphology": "elevated",
+          "run_time_s": {
+            "peak_nominal": 165,
+            "peak_std": 25,
+            "offpeak_nominal": 150,
+            "offpeak_std": 15
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L3", "L4"],
+          "express_skip_allowed": false,
+          "note": "3/4号线共线长区间，弯道及宝山路道岔咽喉易发生早高峰进站前缓行/临停"
+        },
+        {
+          "segment_id": "L34_宝山路__东宝兴路",
+          "from_station": "宝山路",
+          "to_station": "东宝兴路",
+          "distance_m": 1073,
+          "morphology": "elevated",
+          "run_time_s": {
+            "peak_nominal": 102,
+            "peak_std": 14,
+            "offpeak_nominal": 94,
+            "offpeak_std": 10
+          },
+          "is_short_segment": true,
+          "shared_lines": ["L3"],
+          "express_skip_allowed": false,
+          "note": "宝山路分叉后首段3号线独有区间，可用于防错乘4号线校验"
+        },
+        {
+          "segment_id": "L34_东宝兴路__虹口足球场",
+          "from_station": "东宝兴路",
+          "to_station": "虹口足球场",
+          "distance_m": 1311,
+          "morphology": "elevated",
+          "run_time_s": {
+            "peak_nominal": 112,
+            "peak_std": 14,
+            "offpeak_nominal": 104,
+            "offpeak_std": 10
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L3"],
+          "express_skip_allowed": false
+        }
+      ],
+      "express_edges": []
+    },
+    "L8": {
+      "line_id": "L8",
+      "name": "上海地铁8号线",
+      "aliases": ["L8", "8", "8号线"],
+      "status": "active_poc",
+      "coverage": "虹口足球场 ↔ 人民广场（纯地下、市中心连续短区间、人民广场大站）",
+      "train_characteristics": "6节/7节C型车，全地下深埋，市中心客流极高且连续短区间密集",
+      "shared_corridor_notes": "全地下独立运行；虹口足球场站8号线出入口已于M2 P5实测WGS-84中位(31.271681, 121.473885)",
+      "stations": [
+        {
+          "station_id": "L8_虹口足球场",
+          "name": "虹口足球场",
+          "en_name": "Hongkou Football Stadium (L8 Underground)",
+          "order": 0,
+          "lat": 31.272100,
+          "lon": 121.473900,
+          "coord_source": "p5_field_anchored_wgs84",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": ["L3", "L8"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 48,
+            "peak_std": 14,
+            "offpeak_nominal": 35,
+            "offpeak_std": 10,
+            "max_s": 90
+          },
+          "shared_lines": ["L8"],
+          "is_branch_junction": false,
+          "note": "8号线地下站台，紧邻M2 P5实测出入口(31.271681, 121.473885)，距实测点约47m"
+        },
+        {
+          "station_id": "L8_西藏北路",
+          "name": "西藏北路",
+          "en_name": "North Xizang Road",
+          "order": 1,
+          "lat": 31.265280,
+          "lon": 121.464440,
+          "coord_source": "osm_wgs84",
+          "morphology": "underground",
+          "is_transfer": false,
+          "transfer_lines": [],
+          "is_major_transfer": false,
+          "dwell_s": {
+            "peak_nominal": 32,
+            "peak_std": 8,
+            "offpeak_nominal": 25,
+            "offpeak_std": 6,
+            "max_s": 60
+          },
+          "shared_lines": ["L8"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L8_中兴路",
+          "name": "中兴路",
+          "en_name": "Zhongxing Road",
+          "order": 2,
+          "lat": 31.255080,
+          "lon": 121.464350,
+          "coord_source": "osm_wgs84",
+          "morphology": "underground",
+          "is_transfer": false,
+          "transfer_lines": [],
+          "is_major_transfer": false,
+          "dwell_s": {
+            "peak_nominal": 32,
+            "peak_std": 8,
+            "offpeak_nominal": 25,
+            "offpeak_std": 6,
+            "max_s": 60
+          },
+          "shared_lines": ["L8"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L8_曲阜路",
+          "name": "曲阜路",
+          "en_name": "Qufu Road",
+          "order": 3,
+          "lat": 31.244720,
+          "lon": 121.466940,
+          "coord_source": "osm_wgs84",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": ["L8", "L12"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 42,
+            "peak_std": 12,
+            "offpeak_nominal": 32,
+            "offpeak_std": 8,
+            "max_s": 90
+          },
+          "shared_lines": ["L8"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L8_人民广场",
+          "name": "人民广场",
+          "en_name": "People's Square (L8 Underground)",
+          "order": 4,
+          "lat": 31.235350,
+          "lon": 121.470450,
+          "coord_source": "wgs84_verified_via_track_chainage",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": ["L1", "L2", "L8"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 55,
+            "peak_std": 16,
+            "offpeak_nominal": 40,
+            "offpeak_std": 10,
+            "max_s": 90
+          },
+          "shared_lines": ["L8"],
+          "is_branch_junction": false,
+          "note": "8号线地下站台沿西藏中路布设，距1号线站台约110m"
+        }
+      ],
+      "segments": [
+        {
+          "segment_id": "L8_虹口足球场__西藏北路",
+          "from_station": "虹口足球场",
+          "to_station": "西藏北路",
+          "distance_m": 1277,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 110,
+            "peak_std": 14,
+            "offpeak_nominal": 102,
+            "offpeak_std": 10
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L8"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L8_西藏北路__中兴路",
+          "from_station": "西藏北路",
+          "to_station": "中兴路",
+          "distance_m": 1226,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 104,
+            "peak_std": 14,
+            "offpeak_nominal": 96,
+            "offpeak_std": 9
+          },
+          "is_short_segment": true,
+          "shared_lines": ["L8"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L8_中兴路__曲阜路",
+          "from_station": "中兴路",
+          "to_station": "曲阜路",
+          "distance_m": 1235,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 105,
+            "peak_std": 14,
+            "offpeak_nominal": 97,
+            "offpeak_std": 9
+          },
+          "is_short_segment": true,
+          "shared_lines": ["L8"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L8_曲阜路__人民广场",
+          "from_station": "曲阜路",
+          "to_station": "人民广场",
+          "distance_m": 1081,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 95,
+            "peak_std": 14,
+            "offpeak_nominal": 88,
+            "offpeak_std": 9
+          },
+          "is_short_segment": true,
+          "shared_lines": ["L8"],
+          "express_skip_allowed": false,
+          "note": "市中心极短区间，进人民广场大站前晚高峰易缓行"
+        }
+      ],
+      "express_edges": []
+    },
+    "L2": {
+      "line_id": "L2",
+      "name": "上海地铁2号线（预留扩展）",
+      "aliases": ["L2", "2", "2号线"],
+      "status": "placeholder",
+      "coverage": "龙阳路 ↔ 中山公园（组2深层过江与商圈Wi-Fi干扰验证，待补充WGS-84站台坐标）",
+      "planned_stations": [
+        "龙阳路", "世纪公园", "上海科技馆", "世纪大道", "东昌路",
+        "陆家嘴", "南京东路", "人民广场", "南京西路", "静安寺", "江苏路", "中山公园"
+      ],
+      "stations": [],
+      "segments": [],
+      "express_edges": []
+    },
+    "L9": {
+      "line_id": "L9",
+      "name": "上海地铁9号线（预留扩展）",
+      "aliases": ["L9", "9", "9号线"],
+      "status": "placeholder",
+      "coverage": "九亭 ↔ 世纪大道（组3早高峰隧道临停与蠕行重灾区，待补充WGS-84站台坐标）",
+      "planned_stations": [
+        "九亭", "中春路", "七宝", "星中路", "合川路", "漕河泾开发区",
+        "桂林路", "宜山路", "徐家汇", "肇嘉浜路", "嘉善路", "打浦桥",
+        "马当路", "陆家浜路", "小南门", "商城路", "世纪大道"
+      ],
+      "stations": [],
+      "segments": [],
+      "express_edges": []
+    },
+    "L16": {
+      "line_id": "L16",
+      "name": "上海地铁16号线（预留扩展，含大站车Express边）",
+      "aliases": ["L16", "16", "16号线"],
+      "status": "placeholder",
+      "coverage": "龙阳路 ↔ 滴水湖（组4高架/地下切换与大站车跨站跳站，待补充WGS-84站台坐标）",
+      "planned_stations": [
+        "龙阳路", "华夏中路", "罗山路", "周浦东", "鹤沙航城", "航头东",
+        "新场", "野生动物园", "惠南", "惠南东", "书院", "临港大道", "滴水湖"
+      ],
+      "express_stop_stations": ["龙阳路", "罗山路", "新场", "惠南", "临港大道", "滴水湖"],
+      "stations": [],
+      "segments": [],
+      "express_edges": []
+    }
+  }
+}
