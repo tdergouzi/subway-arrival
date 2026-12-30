@@ -499,6 +499,7 @@ final class SensorLoggerManager: NSObject, ObservableObject {
     @discardableResult
     func toggleStationPhaseFromIntent() -> String {
         guard isRecording else {
+            AudioServicesPlaySystemSound(1521) // Triple error buzz if not recording
             return "未在采集中，请先在地铁采集器点击开始采集。"
         }
         let nextEvent: GTEventType = gtNextPhaseIsStop ? .stationStop : .stationDepart
@@ -508,6 +509,7 @@ final class SensorLoggerManager: NSObject, ObservableObject {
     @discardableResult
     func toggleTunnelStopFromIntent() -> String {
         guard isRecording else {
+            AudioServicesPlaySystemSound(1521)
             return "未在采集中，请先开始采集。"
         }
         let nextEvent: GTEventType = gtTunnelStopped ? .tunnelStopEnd : .tunnelStopStart
@@ -549,20 +551,26 @@ final class SensorLoggerManager: NSObject, ObservableObject {
         writer.flushNow()
         gtHistory.insert(rec, at: 0)
 
-        // Subtle silent haptic cues distinguishable in a pocket (zero audio)
+        // Subtle silent haptic cues distinguishable in a pocket (zero audio, no dialog needed):
+        //   station_stop   -> 1 crisp Pop tap (1520)
+        //   station_depart -> 2 crisp Pop taps (1520 x2, 180ms apart)
+        //   tunnel_stop    -> 3-pulse buzz (1521)
         switch event {
         case .stationStop:
-            AudioServicesPlaySystemSound(1519) // Peek (light single tap)
+            AudioServicesPlaySystemSound(1520)
             gtNextPhaseIsStop = false
         case .stationDepart:
-            AudioServicesPlaySystemSound(1520) // Pop (distinct stronger tap)
+            AudioServicesPlaySystemSound(1520)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                AudioServicesPlaySystemSound(1520)
+            }
             gtNextPhaseIsStop = true
             stepInlineStation(delta: 1)
         case .tunnelStopStart:
-            AudioServicesPlaySystemSound(1521) // Triple pulse
+            AudioServicesPlaySystemSound(1521)
             gtTunnelStopped = true
         case .tunnelStopEnd:
-            AudioServicesPlaySystemSound(1519)
+            AudioServicesPlaySystemSound(1520)
             gtTunnelStopped = false
         default:
             AudioServicesPlaySystemSound(1519)

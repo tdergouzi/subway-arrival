@@ -277,6 +277,7 @@ def extract_gt_intervals(effective_gt: List[dict]) -> Dict[str, List[dict]]:
     dwells: List[dict] = []
     runs: List[dict] = []
     tunnel_stops: List[dict] = []
+    terminal_stops: List[dict] = []
 
     open_stop: Optional[dict] = None
     last_depart: Optional[dict] = None
@@ -329,10 +330,21 @@ def extract_gt_intervals(effective_gt: List[dict]) -> Dict[str, List[dict]]:
                 )
                 open_tunnel = None
 
+    if open_stop is not None:
+        terminal_stops.append(
+            {
+                "station": open_stop.get("stationName", ""),
+                "stationIndex": open_stop.get("stationIndex"),
+                "start_s": open_stop["_rel_s"],
+                "source": open_stop.get("source", ""),
+            }
+        )
+
     return {
         "station_dwells": dwells,
         "running_segments": runs,
         "tunnel_stops": tunnel_stops,
+        "terminal_stops": terminal_stops,
     }
 
 
@@ -671,16 +683,32 @@ def analyze_location(
     }
 
     # Station-stop window anchor availability (per docs/02-tech-architecture.md §6.3)
+    # Include both paired intermediate dwells and unclosed terminal station_stop windows.
+    def active_tiers_in_window(w0: float, w1: float) -> List[str]:
+        covered: List[str] = []
+        for tier, s0, s1, _ in tier_spans:
+            if s1 >= w0 and s0 <= w1 and tier not in covered:
+                covered.append(tier)
+        return covered or [start_tier]
+
+    stop_specs: List[Tuple[str, str, float, float, Optional[float]]] = []
+    for dwell in gt_intervals["station_dwells"]:
+        stop_specs.append(
+            ("dwell", dwell["station"], dwell["start_s"] - 5.0, dwell["end_s"] + 5.0, dwell["duration_s"])
+        )
+    for tstop in gt_intervals.get("terminal_stops", []):
+        w0 = max(0.0, tstop["start_s"] - 5.0)
+        w1 = min(duration_s, tstop["start_s"] + 30.0)
+        stop_specs.append(("terminal_stop", tstop["station"], w0, w1, None))
+
     station_window_hits: List[dict] = []
-    if resolved_line is not None and gt_intervals["station_dwells"]:
-        for dwell in gt_intervals["station_dwells"]:
-            st_name = dwell["station"]
+    if resolved_line is not None and stop_specs:
+        for wtype, st_name, w_start, w_end, dwell_dur in stop_specs:
             st_obj = topo.get_station(resolved_line, st_name)
             st_chainage = topo.get_station_chainage_m(resolved_line, st_name)
-            w_start = dwell["start_s"] - 5.0
-            w_end = dwell["end_s"] + 5.0
             in_win = [x for x in eff_locs if w_start <= x["rel_s"] <= w_end]
-            tiers_seen = sorted(set(x["accuracyMode"] for x in in_win))
+            fix_tiers = sorted(set(x["accuracyMode"] for x in in_win))
+            active_tiers = active_tiers_in_window(w_start, w_end)
             if st_obj is not None and st_chainage is not None:
                 valid_hits = []
                 along_errs = []
@@ -689,15 +717,17 @@ def analyze_location(
                         continue
                     a_err = abs(x["chainage_m"] - st_chainage)
                     along_errs.append(a_err)
-                    if x["hAcc"] <= 150.0 and x["lag_ms"] <= 15000.0 and a_err < 150.0 and x["cross_track_m"] < 150.0:
+                    if x["hAcc"] <= 150.0 and x["lag_ms"] <= 15000.0 and a_err < 150.0 and x["cross_track_m"] <= 150.0:
                         valid_hits.append(x)
                 station_window_hits.append(
                     {
                         "station": st_name,
+                        "window_type": wtype,
                         "window_s": [round(w_start, 1), round(w_end, 1)],
-                        "dwell_s": round(dwell["duration_s"], 1),
+                        "dwell_s": round(dwell_dur, 1) if dwell_dur is not None else None,
                         "fix_count": len(in_win),
-                        "tiers": tiers_seen,
+                        "tiers": fix_tiers,
+                        "active_tiers": active_tiers,
                         "hit": len(valid_hits) > 0,
                         "valid_hit_count": len(valid_hits),
                         "min_along_err_m": round(min(along_errs), 1) if along_errs else None,
@@ -708,10 +738,12 @@ def analyze_location(
                 station_window_hits.append(
                     {
                         "station": st_name,
+                        "window_type": wtype,
                         "window_s": [round(w_start, 1), round(w_end, 1)],
-                        "dwell_s": round(dwell["duration_s"], 1),
+                        "dwell_s": round(dwell_dur, 1) if dwell_dur is not None else None,
                         "fix_count": len(in_win),
-                        "tiers": tiers_seen,
+                        "tiers": fix_tiers,
+                        "active_tiers": active_tiers,
                         "hit": None,
                         "note": "station_not_in_topology",
                     }
@@ -724,14 +756,17 @@ def analyze_location(
         else None
     )
 
-    # Also compute per-tier station-stop hit rate
+    # Compute per-tier station-stop hit rate using true active_tiers (so 0-fix MISSes are attributed to their active tier)
     tier_stop_hits: Dict[str, Dict[str, Any]] = {}
     for w in evaluated_stops:
-        for t in (w["tiers"] or ["no_fix"]):
-            entry = tier_stop_hits.setdefault(t, {"stops": 0, "hits": 0})
+        tiers_for_stop = w.get("active_tiers") or w.get("tiers") or ["unknown"]
+        for t in tiers_for_stop:
+            entry = tier_stop_hits.setdefault(t, {"stops": 0, "hits": 0, "no_fix_stops": 0})
             entry["stops"] += 1
             if w["hit"]:
                 entry["hits"] += 1
+            if w["fix_count"] == 0:
+                entry["no_fix_stops"] += 1
     for t, entry in tier_stop_hits.items():
         entry["hit_rate"] = round(entry["hits"] / entry["stops"], 4) if entry["stops"] > 0 else None
 
@@ -802,6 +837,9 @@ def analyze_imu_features(
     ax = [0.0] * n
     ay = [0.0] * n
     az = [0.0] * n
+    hx_arr = [0.0] * n
+    hy_arr = [0.0] * n
+    hz_arr = [0.0] * n
     ah = [0.0] * n
     g_norm_sq = [0.0] * n  # gyro norm^2
 
@@ -816,8 +854,10 @@ def analyze_imu_features(
             ux, uy, uz = gx / gn, gy / gn, gz / gn
             av = x * ux + y * uy + z * uz
             hx, hy, hz = x - av * ux, y - av * uy, z - av * uz
+            hx_arr[i], hy_arr[i], hz_arr[i] = hx, hy, hz
             ah[i] = math.sqrt(hx * hx + hy * hy + hz * hz)
         else:
+            hx_arr[i], hy_arr[i], hz_arr[i] = x, y, z
             ah[i] = math.sqrt(x * x + y * y + z * z)
         g_norm_sq[i] = rx * rx + ry * ry + rz * rz
 
@@ -861,6 +901,8 @@ def analyze_imu_features(
     df = fs / fft_n
 
     bands_def = [
+        ("band_08_2_rms", 0.8, 2.0),
+        ("band_2_5_rms", 2.0, 5.0),
         ("band_5_12_rms", 5.0, 12.0),
         ("band_12_18_rms", 12.0, 18.0),
         ("band_18_30_rms", 18.0, 30.0),
@@ -934,6 +976,10 @@ def analyze_imu_features(
                     band_vals[bname] = math.sqrt(max(0.0, p_sum))
 
         gyro_rms = math.sqrt(sum(g_norm_sq[start:end]) / fft_n)
+        mhx = sum(hx_arr[start:end]) / fft_n
+        mhy = sum(hy_arr[start:end]) / fft_n
+        mhz = sum(hz_arr[start:end]) / fft_n
+        horiz_vec_1s = math.sqrt(mhx * mhx + mhy * mhy + mhz * mhz)
         has_step = sec_key in step_seconds
         interf_high = (gyro_rms > 0.35) or has_step
         soft_weight = math.exp(-((gyro_rms / 0.50) ** 2)) * (0.25 if has_step else 1.0)
@@ -950,11 +996,15 @@ def analyze_imu_features(
             {
                 "t_s": round(t_center, 2),
                 "horiz_env_lp": h_env,
+                "horiz_vec_1s": horiz_vec_1s,
                 "horiz_band_01_08_rms": h_bp_rms,
+                "band_08_2_rms": band_vals["band_08_2_rms"],
+                "band_2_5_rms": band_vals["band_2_5_rms"],
                 "band_5_12_rms": band_vals["band_5_12_rms"],
                 "band_12_18_rms": band_vals["band_12_18_rms"],
                 "band_18_30_rms": band_vals["band_18_30_rms"],
                 "gyro_rms": gyro_rms,
+                "has_step": has_step,
                 "interference_high": interf_high,
                 "soft_imu_weight": soft_weight,
             }
@@ -1006,20 +1056,47 @@ def analyze_imu_features(
         "brake_12s": summarize_frames(brake_frames),
     }
 
-    # Separation ratio (running vs station_dwell) per wheel-rail band
-    separation_ratios: Dict[str, Any] = {}
-    if dwell_frames and run_frames:
+    # Separation ratio (running vs station_dwell) per band: both ALL frames and CLEAN (gyro<=0.25, no step, 3s boundary trim)
+    def compute_sep(r_frames: List[dict], d_frames: List[dict]) -> Dict[str, Any]:
+        sep: Dict[str, Any] = {}
+        if not r_frames or not d_frames:
+            return sep
         for bname, _, _ in bands_def:
-            r_med = by_gt_state["running_segment"].get(bname, {}).get("p50")
-            d_med = by_gt_state["station_dwell"].get(bname, {}).get("p50")
-            if r_med is not None and d_med is not None and d_med > 1e-6:
-                ratio = r_med / d_med
-                separation_ratios[bname] = {
-                    "running_p50": r_med,
-                    "dwell_p50": d_med,
-                    "ratio": round(ratio, 2),
-                    "snr_db": round(20.0 * math.log10(max(ratio, 1e-6)), 1),
-                }
+            rv = [f[bname] for f in r_frames if f[bname] is not None]
+            dv = [f[bname] for f in d_frames if f[bname] is not None]
+            if rv and dv:
+                r_med = percentile(rv, 50.0) or 0.0
+                d_med = percentile(dv, 50.0) or 0.0
+                if d_med > 1e-6:
+                    ratio = r_med / d_med
+                    sep[bname] = {
+                        "running_p50": round(r_med, 4),
+                        "dwell_p50": round(d_med, 4),
+                        "ratio": round(ratio, 2),
+                        "snr_db": round(20.0 * math.log10(max(ratio, 1e-6)), 1),
+                    }
+        return sep
+
+    def in_trimmed_interval(t_s: float, intervals: List[dict], trim_s: float) -> bool:
+        return any((iv["start_s"] + trim_s) <= t_s <= (iv["end_s"] - trim_s) for iv in intervals)
+
+    clean_dwell_frames = [
+        f
+        for f in dwell_frames
+        if in_trimmed_interval(f["t_s"], gt_intervals["station_dwells"], 3.0)
+        and f["gyro_rms"] <= 0.25
+        and not f["has_step"]
+    ]
+    clean_run_frames = [
+        f
+        for f in run_frames
+        if in_trimmed_interval(f["t_s"], gt_intervals["running_segments"], 3.0)
+        and f["gyro_rms"] <= 0.25
+        and not f["has_step"]
+    ]
+
+    separation_ratios = compute_sep(run_frames, dwell_frames)
+    separation_ratios_clean = compute_sep(clean_run_frames, clean_dwell_frames)
 
     imu_report = {
         "available": True,
@@ -1031,6 +1108,12 @@ def analyze_imu_features(
         "overall": summarize_frames(frames),
         "by_gt_state": by_gt_state,
         "running_vs_dwell_separation": separation_ratios,
+        "running_vs_dwell_separation_clean": {
+            "filter": "gyro_rms<=0.25 & no_step & 3s_boundary_trim",
+            "clean_dwell_frames": len(clean_dwell_frames),
+            "clean_run_frames": len(clean_run_frames),
+            "bands": separation_ratios_clean,
+        },
     }
     return imu_report, frames
 
@@ -1357,9 +1440,10 @@ def print_report(report: Dict[str, Any]) -> None:
         )
         for item in sw_info["per_stop"]:
             flag = "HIT" if item.get("hit") is True else ("MISS" if item.get("hit") is False else "N/A")
+            dwell_label = f"dwell={item['dwell_s']:4.1f}s" if item.get("dwell_s") is not None else "terminal"
             print(
-                f"    - {item['station']:8s} [{item['window_s'][0]:6.1f}s..{item['window_s'][1]:6.1f}s, dwell={item['dwell_s']:4.1f}s] "
-                f"fixes={item['fix_count']:2d} tiers={item['tiers']} minAlong={_fmt(item.get('min_along_err_m'),'m')} "
+                f"    - {item['station']:8s} [{item['window_s'][0]:6.1f}s..{item['window_s'][1]:6.1f}s, {dwell_label:>11s}] "
+                f"fixes={item['fix_count']:2d} active={item.get('active_tiers', [])} minAlong={_fmt(item.get('min_along_err_m'),'m')} "
                 f"minHAcc={_fmt(item.get('min_hAcc_m'),'m')} -> [{flag}]"
             )
 
@@ -1409,10 +1493,20 @@ def print_report(report: Dict[str, Any]) -> None:
                 )
         if imu["running_vs_dwell_separation"]:
             sep_str = " | ".join(
-                f"{k.replace('band_', '').replace('_rms', 'Hz')}: {v['ratio']}x ({v['snr_db']:+.1f} dB)"
+                f"{k.replace('band_', '').replace('_rms', 'Hz').replace('08_2', '0.8-2').replace('_', '-')}: {v['ratio']}x ({v['snr_db']:+.1f} dB)"
                 for k, v in imu["running_vs_dwell_separation"].items()
             )
-            print(f"  动静频带分离度   : {sep_str}")
+            print(f"  动静频带分离度(全): {sep_str}")
+        sep_cln = imu.get("running_vs_dwell_separation_clean", {})
+        if sep_cln.get("bands"):
+            sep_c_str = " | ".join(
+                f"{k.replace('band_', '').replace('_rms', 'Hz').replace('08_2', '0.8-2').replace('_', '-')}: {v['ratio']}x ({v['snr_db']:+.1f} dB)"
+                for k, v in sep_cln["bands"].items()
+            )
+            print(
+                f"  动静频带分离度(净): {sep_c_str} "
+                f"[dw={sep_cln['clean_dwell_frames']}, rn={sep_cln['clean_run_frames']}]"
+            )
 
     # 4. GT & Amap Timeline Summary
     print("\n[4] 真值打标与高德对照摘要 (GT & Amap Baseline)")

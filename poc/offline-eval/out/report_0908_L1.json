@@ -1,0 +1,1088 @@
+{
+  "schema_version": "1.0",
+  "log_file": "poc/data/raw/trip_20261229_0908_ios_L1_modeA_pocket.jsonl",
+  "gt_external_file": null,
+  "meta": {
+    "accuracyStartTier": "best",
+    "phase": "start",
+    "ntpSyncNote": "auto_network",
+    "direction": "彭浦新村→上海火车站",
+    "isCharging": false,
+    "mode": "modeA",
+    "role": "collector_and_tagger",
+    "accuracyPolicy": "rotate_3st",
+    "carrier": "ChinaUnicom",
+    "epoch_ms": 1798506512318,
+    "notes": "",
+    "deadmanMode": "alarmkit_rolling",
+    "dataset": "dev",
+    "type": "meta",
+    "platform": "ios",
+    "schemaVersion": "1.0",
+    "batteryPct": 100,
+    "line": "L1",
+    "posture": "pocket",
+    "imuTargetHz": 100,
+    "period": "peak",
+    "monotonic_ns": 314442777177916,
+    "osVersion": "iOS 27.3",
+    "hasBarometer": true,
+    "coord_sys": "WGS-84",
+    "trainType": "new",
+    "deviceModel": "iPhone16,2",
+    "tripId": "trip_20261229_0908_ios_L1_modeA_pocket"
+  },
+  "health": {
+    "duration_s": 896.88,
+    "bad_json_lines": 0,
+    "event_counts": {
+      "baro": 844,
+      "gt": 10,
+      "hb": 896,
+      "imu": 89423,
+      "loc": 115,
+      "meta": 2,
+      "motion": 330,
+      "sys": 212
+    },
+    "imu": {
+      "target_hz": 100,
+      "actual_hz": 99.7,
+      "sample_count": 89423,
+      "sensor_dt_ms": {
+        "count": 89422,
+        "min": 9.4,
+        "p50": 10.029,
+        "p90": 10.029,
+        "p95": 10.029,
+        "max": 18.804,
+        "mean": 10.0296
+      },
+      "drop_threshold_ms": 25.0,
+      "drop_count": 0,
+      "hb_imu_window_min": 37,
+      "hb_imu_window_med": 100.0,
+      "hb_imu_window_max": 159
+    },
+    "heartbeat": {
+      "count": 896,
+      "max_gap_ms": 1608.0,
+      "p95_gap_ms": 1012.0,
+      "gaps_over_2000ms": 0,
+      "gaps_over_30000ms": 0,
+      "screen_locked_ratio": 0.683,
+      "p1_pass_max_gap_le_2000ms": true
+    },
+    "deadman": {
+      "mode_counts": {
+        "alarmkit_rolling": 36
+      },
+      "ok_count": 36,
+      "fail_count": 0,
+      "fail_messages": []
+    },
+    "battery": {
+      "start_pct": 100,
+      "end_pct": 95,
+      "delta_pct": -5.0,
+      "est_drain_pct_per_hr": 20.07,
+      "is_charging_start": false,
+      "note": "iOS UIDevice.batteryLevel has 5% step granularity; short trips may show 0% or 5% step jump."
+    },
+    "system": {
+      "thermal_states": {
+        "nominal": 1
+      },
+      "low_power_mode_seen": false,
+      "network_transitions": [
+        "cellular",
+        "cellular",
+        "cellular",
+        "cellular",
+        "cellular",
+        "cellular",
+        "cellular",
+        "cellular",
+        "cellular",
+        "cellular"
+      ],
+      "loc_error_count": 0,
+      "loc_errors_top": {},
+      "watchdog_gaps": []
+    },
+    "baro": {
+      "count": 844,
+      "rate_hz": 0.94,
+      "pressure_min_kPa": 102.7992,
+      "pressure_max_kPa": 103.3079,
+      "relAlt_min_m": -41.77,
+      "relAlt_max_m": 0.0
+    },
+    "motion": {
+      "count": 330,
+      "activities": {
+        "unknown": 199,
+        "stationary": 131
+      },
+      "step_total": 40
+    }
+  },
+  "location": {
+    "coord_sys": "WGS-84",
+    "coord_sys_valid": true,
+    "projection_line": "L1",
+    "projection_line_source": "meta_line",
+    "total_fixes": 115,
+    "accuracy_switches": [
+      {
+        "rel_s": 360.0,
+        "from": "best",
+        "to": "ten_m",
+        "reason": "auto_3st_timer"
+      },
+      {
+        "rel_s": 720.0,
+        "from": "ten_m",
+        "to": "hundred_m",
+        "reason": "auto_3st_timer"
+      }
+    ],
+    "transition_exclude_s": 10.0,
+    "excluded_transition_fixes": 7,
+    "overall_effective": {
+      "count": 108,
+      "effective_duration_s": 876.9,
+      "rate_per_min": 7.39,
+      "hAcc_m": {
+        "count": 108,
+        "min": 24.9591,
+        "p50": 1342.9499,
+        "p90": 2237.1432,
+        "p95": 2656.9842,
+        "max": 3124.8346,
+        "mean": 1145.8646
+      },
+      "lag_ms": {
+        "count": 108,
+        "min": 3.0,
+        "p50": 10.0,
+        "p90": 28.3,
+        "p95": 96.1,
+        "max": 1117.0,
+        "mean": 41.3704
+      },
+      "cross_track_m": {
+        "count": 108,
+        "min": 1.2712,
+        "p50": 34.9473,
+        "p90": 149.6588,
+        "p95": 291.5826,
+        "max": 452.9101,
+        "mean": 67.4888
+      },
+      "nearest_station_along_m": {
+        "count": 108,
+        "min": 0.0,
+        "p50": 101.0493,
+        "p90": 648.0513,
+        "p95": 696.8725,
+        "max": 744.5523,
+        "mean": 227.7261
+      },
+      "nearest_station_2d_m": {
+        "count": 108,
+        "min": 4.8914,
+        "p50": 148.249,
+        "p90": 634.633,
+        "p95": 698.2031,
+        "max": 746.3429,
+        "mean": 252.1157
+      },
+      "usable_anchor_count": 26,
+      "usable_anchor_rate": 0.2407,
+      "station_anchor_hit_count": 26,
+      "station_anchor_hit_rate": 0.2407,
+      "stale_gt_15s_rate": 0.0,
+      "coarse_hacc_gt_150m_rate": 0.7593,
+      "off_track_gt_150m_rate": 0.1019
+    },
+    "by_accuracy_tier": {
+      "best": {
+        "count": 56,
+        "effective_duration_s": 360.0,
+        "rate_per_min": 9.33,
+        "hAcc_m": {
+          "count": 56,
+          "min": 43.9082,
+          "p50": 1182.0937,
+          "p90": 1414.0,
+          "p95": 1416.2264,
+          "max": 1640.8338,
+          "mean": 874.8163
+        },
+        "lag_ms": {
+          "count": 56,
+          "min": 4.0,
+          "p50": 10.5,
+          "p90": 24.5,
+          "p95": 41.25,
+          "max": 1117.0,
+          "mean": 32.2857
+        },
+        "cross_track_m": {
+          "count": 56,
+          "min": 2.4018,
+          "p50": 31.4237,
+          "p90": 87.8866,
+          "p95": 90.3118,
+          "max": 299.0004,
+          "mean": 43.8523
+        },
+        "nearest_station_along_m": {
+          "count": 56,
+          "min": 0.0,
+          "p50": 35.8268,
+          "p90": 593.0755,
+          "p95": 647.9674,
+          "max": 744.5523,
+          "mean": 171.8996
+        },
+        "nearest_station_2d_m": {
+          "count": 56,
+          "min": 4.8914,
+          "p50": 89.5229,
+          "p90": 585.5943,
+          "p95": 634.5475,
+          "max": 729.3129,
+          "mean": 192.2887
+        },
+        "usable_anchor_count": 12,
+        "usable_anchor_rate": 0.2143,
+        "station_anchor_hit_count": 12,
+        "station_anchor_hit_rate": 0.2143,
+        "stale_gt_15s_rate": 0.0,
+        "coarse_hacc_gt_150m_rate": 0.7857,
+        "off_track_gt_150m_rate": 0.0179
+      },
+      "ten_m": {
+        "count": 31,
+        "effective_duration_s": 350.0,
+        "rate_per_min": 5.31,
+        "hAcc_m": {
+          "count": 31,
+          "min": 1262.7786,
+          "p50": 1797.2595,
+          "p90": 2386.9449,
+          "p95": 2424.1872,
+          "max": 2822.7251,
+          "mean": 1766.5128
+        },
+        "lag_ms": {
+          "count": 31,
+          "min": 5.0,
+          "p50": 9.0,
+          "p90": 19.0,
+          "p95": 21.5,
+          "max": 28.0,
+          "mean": 10.5484
+        },
+        "cross_track_m": {
+          "count": 31,
+          "min": 6.0533,
+          "p50": 72.8632,
+          "p90": 236.2495,
+          "p95": 303.3943,
+          "max": 423.405,
+          "mean": 93.1067
+        },
+        "nearest_station_along_m": {
+          "count": 31,
+          "min": 60.2331,
+          "p50": 375.0041,
+          "p90": 700.4382,
+          "p95": 701.9635,
+          "max": 716.4782,
+          "mean": 414.8242
+        },
+        "nearest_station_2d_m": {
+          "count": 31,
+          "min": 75.0327,
+          "p50": 430.9204,
+          "p90": 702.4519,
+          "p95": 729.4666,
+          "max": 746.3429,
+          "mean": 437.1179
+        },
+        "usable_anchor_count": 0,
+        "usable_anchor_rate": 0.0,
+        "station_anchor_hit_count": 0,
+        "station_anchor_hit_rate": 0.0,
+        "stale_gt_15s_rate": 0.0,
+        "coarse_hacc_gt_150m_rate": 1.0,
+        "off_track_gt_150m_rate": 0.1613
+      },
+      "hundred_m": {
+        "count": 21,
+        "effective_duration_s": 166.9,
+        "rate_per_min": 7.55,
+        "hAcc_m": {
+          "count": 21,
+          "min": 24.9591,
+          "p50": 39.7968,
+          "p90": 2884.8341,
+          "p95": 2986.4702,
+          "max": 3124.8346,
+          "mean": 952.465
+        },
+        "lag_ms": {
+          "count": 21,
+          "min": 3.0,
+          "p50": 15.0,
+          "p90": 541.0,
+          "p95": 579.0,
+          "max": 641.0,
+          "mean": 111.0952
+        },
+        "cross_track_m": {
+          "count": 21,
+          "min": 1.2712,
+          "p50": 15.3822,
+          "p90": 321.3181,
+          "p95": 329.9512,
+          "max": 452.9101,
+          "mean": 92.7028
+        },
+        "nearest_station_along_m": {
+          "count": 21,
+          "min": 22.8726,
+          "p50": 35.5729,
+          "p90": 207.3912,
+          "p95": 485.0912,
+          "max": 489.1647,
+          "mean": 100.4044
+        },
+        "nearest_station_2d_m": {
+          "count": 21,
+          "min": 22.0711,
+          "p50": 37.9793,
+          "p90": 348.9698,
+          "p95": 555.3767,
+          "max": 637.9105,
+          "mean": 138.5557
+        },
+        "usable_anchor_count": 14,
+        "usable_anchor_rate": 0.6667,
+        "station_anchor_hit_count": 14,
+        "station_anchor_hit_rate": 0.6667,
+        "stale_gt_15s_rate": 0.0,
+        "coarse_hacc_gt_150m_rate": 0.3333,
+        "off_track_gt_150m_rate": 0.2381
+      }
+    },
+    "station_stop_windows": {
+      "evaluated_stops": 5,
+      "hit_stops": 1,
+      "hit_rate": 0.2,
+      "by_tier": {
+        "best": {
+          "stops": 1,
+          "hits": 0,
+          "no_fix_stops": 1,
+          "hit_rate": 0.0
+        },
+        "ten_m": {
+          "stops": 3,
+          "hits": 0,
+          "no_fix_stops": 1,
+          "hit_rate": 0.0
+        },
+        "hundred_m": {
+          "stops": 2,
+          "hits": 1,
+          "no_fix_stops": 0,
+          "hit_rate": 0.5
+        }
+      },
+      "per_stop": [
+        {
+          "station": "汶水路",
+          "window_type": "dwell",
+          "window_s": [
+            286.1,
+            311.3
+          ],
+          "dwell_s": 15.3,
+          "fix_count": 0,
+          "tiers": [],
+          "active_tiers": [
+            "best"
+          ],
+          "hit": false,
+          "valid_hit_count": 0,
+          "min_along_err_m": null,
+          "min_hAcc_m": null
+        },
+        {
+          "station": "上海马戏城",
+          "window_type": "dwell",
+          "window_s": [
+            418.2,
+            462.3
+          ],
+          "dwell_s": 34.0,
+          "fix_count": 6,
+          "tiers": [
+            "ten_m"
+          ],
+          "active_tiers": [
+            "ten_m"
+          ],
+          "hit": false,
+          "valid_hit_count": 0,
+          "min_along_err_m": 67.9,
+          "min_hAcc_m": 1262.8
+        },
+        {
+          "station": "延长路",
+          "window_type": "dwell",
+          "window_s": [
+            536.3,
+            564.6
+          ],
+          "dwell_s": 18.3,
+          "fix_count": 0,
+          "tiers": [],
+          "active_tiers": [
+            "ten_m"
+          ],
+          "hit": false,
+          "valid_hit_count": 0,
+          "min_along_err_m": null,
+          "min_hAcc_m": null
+        },
+        {
+          "station": "中山北路",
+          "window_type": "dwell",
+          "window_s": [
+            681.2,
+            733.9
+          ],
+          "dwell_s": 42.8,
+          "fix_count": 2,
+          "tiers": [
+            "ten_m"
+          ],
+          "active_tiers": [
+            "ten_m",
+            "hundred_m"
+          ],
+          "hit": false,
+          "valid_hit_count": 0,
+          "min_along_err_m": 884.4,
+          "min_hAcc_m": 1883.2
+        },
+        {
+          "station": "上海火车站",
+          "window_type": "terminal_stop",
+          "window_s": [
+            827.0,
+            862.0
+          ],
+          "dwell_s": null,
+          "fix_count": 4,
+          "tiers": [
+            "hundred_m"
+          ],
+          "active_tiers": [
+            "hundred_m"
+          ],
+          "hit": true,
+          "valid_hit_count": 4,
+          "min_along_err_m": 23.4,
+          "min_hAcc_m": 25.0
+        }
+      ]
+    }
+  },
+  "imu_features": {
+    "available": true,
+    "estimated_fs_hz": 99.71,
+    "nyquist_hz": 49.85,
+    "fft_window_n": 128,
+    "fft_df_hz": 0.779,
+    "frame_count_1s": 893,
+    "overall": {
+      "frame_count": 893,
+      "horiz_env_lp_ms2": {
+        "count": 893,
+        "min": 0.0495,
+        "p50": 0.5332,
+        "p90": 1.3438,
+        "p95": 1.6422,
+        "max": 3.895,
+        "mean": 0.6404
+      },
+      "horiz_band_01_08_rms_ms2": {
+        "count": 893,
+        "min": 0.0057,
+        "p50": 0.1534,
+        "p90": 0.6651,
+        "p95": 0.9626,
+        "max": 4.1964,
+        "mean": 0.2773
+      },
+      "gyro_rms_rads": {
+        "count": 893,
+        "min": 0.0135,
+        "p50": 0.121,
+        "p90": 1.132,
+        "p95": 2.002,
+        "max": 4.4356,
+        "mean": 0.4082
+      },
+      "high_interference_ratio": 0.2968,
+      "mean_soft_imu_weight": 0.712,
+      "band_08_2_rms": {
+        "count": 893,
+        "min": 0.0028,
+        "p50": 0.1151,
+        "p90": 0.8298,
+        "p95": 1.3651,
+        "max": 5.5989,
+        "mean": 0.3122
+      },
+      "band_2_5_rms": {
+        "count": 893,
+        "min": 0.0127,
+        "p50": 0.1417,
+        "p90": 0.911,
+        "p95": 1.3311,
+        "max": 5.5956,
+        "mean": 0.3441
+      },
+      "band_5_12_rms": {
+        "count": 893,
+        "min": 0.0263,
+        "p50": 0.1431,
+        "p90": 0.6405,
+        "p95": 0.878,
+        "max": 3.6979,
+        "mean": 0.2654
+      },
+      "band_12_18_rms": {
+        "count": 893,
+        "min": 0.0093,
+        "p50": 0.0434,
+        "p90": 0.2305,
+        "p95": 0.3554,
+        "max": 1.7506,
+        "mean": 0.0948
+      },
+      "band_18_30_rms": {
+        "count": 893,
+        "min": 0.0077,
+        "p50": 0.0257,
+        "p90": 0.1406,
+        "p95": 0.2262,
+        "max": 1.059,
+        "mean": 0.0581
+      }
+    },
+    "by_gt_state": {
+      "station_dwell": {
+        "frame_count": 110,
+        "horiz_env_lp_ms2": {
+          "count": 110,
+          "min": 0.0507,
+          "p50": 0.2969,
+          "p90": 0.9639,
+          "p95": 1.0327,
+          "max": 1.7647,
+          "mean": 0.4265
+        },
+        "horiz_band_01_08_rms_ms2": {
+          "count": 110,
+          "min": 0.0057,
+          "p50": 0.099,
+          "p90": 0.4312,
+          "p95": 0.5916,
+          "max": 1.5647,
+          "mean": 0.1818
+        },
+        "gyro_rms_rads": {
+          "count": 110,
+          "min": 0.0135,
+          "p50": 0.1173,
+          "p90": 0.9404,
+          "p95": 1.3509,
+          "max": 3.0204,
+          "mean": 0.3574
+        },
+        "high_interference_ratio": 0.3364,
+        "mean_soft_imu_weight": 0.7089,
+        "band_08_2_rms": {
+          "count": 110,
+          "min": 0.0046,
+          "p50": 0.0625,
+          "p90": 0.7261,
+          "p95": 1.0082,
+          "max": 2.8157,
+          "mean": 0.2215
+        },
+        "band_2_5_rms": {
+          "count": 110,
+          "min": 0.0178,
+          "p50": 0.1116,
+          "p90": 0.8573,
+          "p95": 1.0447,
+          "max": 2.6643,
+          "mean": 0.3129
+        },
+        "band_5_12_rms": {
+          "count": 110,
+          "min": 0.0298,
+          "p50": 0.1083,
+          "p90": 0.596,
+          "p95": 0.6675,
+          "max": 1.2707,
+          "mean": 0.2331
+        },
+        "band_12_18_rms": {
+          "count": 110,
+          "min": 0.0172,
+          "p50": 0.0458,
+          "p90": 0.2905,
+          "p95": 0.3591,
+          "max": 0.7407,
+          "mean": 0.1107
+        },
+        "band_18_30_rms": {
+          "count": 110,
+          "min": 0.0161,
+          "p50": 0.0305,
+          "p90": 0.2002,
+          "p95": 0.2305,
+          "max": 0.4509,
+          "mean": 0.0709
+        }
+      },
+      "running_segment": {
+        "frame_count": 599,
+        "horiz_env_lp_ms2": {
+          "count": 599,
+          "min": 0.0495,
+          "p50": 0.5108,
+          "p90": 1.2012,
+          "p95": 1.5117,
+          "max": 3.3509,
+          "mean": 0.6081
+        },
+        "horiz_band_01_08_rms_ms2": {
+          "count": 599,
+          "min": 0.0067,
+          "p50": 0.1264,
+          "p90": 0.5741,
+          "p95": 0.9317,
+          "max": 4.1964,
+          "mean": 0.244
+        },
+        "gyro_rms_rads": {
+          "count": 599,
+          "min": 0.0152,
+          "p50": 0.1016,
+          "p90": 0.7196,
+          "p95": 1.4609,
+          "max": 4.4356,
+          "mean": 0.3072
+        },
+        "high_interference_ratio": 0.192,
+        "mean_soft_imu_weight": 0.7946,
+        "band_08_2_rms": {
+          "count": 599,
+          "min": 0.0085,
+          "p50": 0.0991,
+          "p90": 0.5323,
+          "p95": 0.9487,
+          "max": 5.5989,
+          "mean": 0.2461
+        },
+        "band_2_5_rms": {
+          "count": 599,
+          "min": 0.0127,
+          "p50": 0.1148,
+          "p90": 0.5929,
+          "p95": 0.9128,
+          "max": 5.2374,
+          "mean": 0.2544
+        },
+        "band_5_12_rms": {
+          "count": 599,
+          "min": 0.0263,
+          "p50": 0.1337,
+          "p90": 0.43,
+          "p95": 0.6016,
+          "max": 3.6979,
+          "mean": 0.2095
+        },
+        "band_12_18_rms": {
+          "count": 599,
+          "min": 0.0093,
+          "p50": 0.038,
+          "p90": 0.1816,
+          "p95": 0.2605,
+          "max": 1.7506,
+          "mean": 0.0761
+        },
+        "band_18_30_rms": {
+          "count": 599,
+          "min": 0.0077,
+          "p50": 0.0212,
+          "p90": 0.117,
+          "p95": 0.1775,
+          "max": 1.059,
+          "mean": 0.0492
+        }
+      },
+      "tunnel_stop": {
+        "frame_count": 0
+      },
+      "launch_12s": {
+        "frame_count": 60,
+        "horiz_env_lp_ms2": {
+          "count": 60,
+          "min": 0.2545,
+          "p50": 0.861,
+          "p90": 2.0916,
+          "p95": 2.5478,
+          "max": 3.3509,
+          "mean": 1.0347
+        },
+        "horiz_band_01_08_rms_ms2": {
+          "count": 60,
+          "min": 0.0256,
+          "p50": 0.2462,
+          "p90": 0.9992,
+          "p95": 1.2716,
+          "max": 4.1964,
+          "mean": 0.4842
+        },
+        "gyro_rms_rads": {
+          "count": 60,
+          "min": 0.0279,
+          "p50": 0.3014,
+          "p90": 2.0198,
+          "p95": 2.5711,
+          "max": 4.4356,
+          "mean": 0.6597
+        },
+        "high_interference_ratio": 0.45,
+        "mean_soft_imu_weight": 0.5794,
+        "band_08_2_rms": {
+          "count": 60,
+          "min": 0.0145,
+          "p50": 0.255,
+          "p90": 1.5907,
+          "p95": 1.9041,
+          "max": 5.5989,
+          "mean": 0.5321
+        },
+        "band_2_5_rms": {
+          "count": 60,
+          "min": 0.0404,
+          "p50": 0.241,
+          "p90": 1.3798,
+          "p95": 2.0557,
+          "max": 5.2374,
+          "mean": 0.5438
+        },
+        "band_5_12_rms": {
+          "count": 60,
+          "min": 0.063,
+          "p50": 0.178,
+          "p90": 0.7773,
+          "p95": 1.5118,
+          "max": 3.6979,
+          "mean": 0.3906
+        },
+        "band_12_18_rms": {
+          "count": 60,
+          "min": 0.0209,
+          "p50": 0.0653,
+          "p90": 0.263,
+          "p95": 0.6382,
+          "max": 1.7506,
+          "mean": 0.1496
+        },
+        "band_18_30_rms": {
+          "count": 60,
+          "min": 0.0091,
+          "p50": 0.0322,
+          "p90": 0.1781,
+          "p95": 0.4186,
+          "max": 1.059,
+          "mean": 0.0977
+        }
+      },
+      "brake_12s": {
+        "frame_count": 59,
+        "horiz_env_lp_ms2": {
+          "count": 59,
+          "min": 0.0724,
+          "p50": 0.6238,
+          "p90": 1.2183,
+          "p95": 1.3817,
+          "max": 1.6141,
+          "mean": 0.6717
+        },
+        "horiz_band_01_08_rms_ms2": {
+          "count": 59,
+          "min": 0.0196,
+          "p50": 0.197,
+          "p90": 0.6256,
+          "p95": 0.6966,
+          "max": 1.1555,
+          "mean": 0.2951
+        },
+        "gyro_rms_rads": {
+          "count": 59,
+          "min": 0.0193,
+          "p50": 0.4063,
+          "p90": 1.491,
+          "p95": 1.9209,
+          "max": 2.533,
+          "mean": 0.6251
+        },
+        "high_interference_ratio": 0.5763,
+        "mean_soft_imu_weight": 0.4864,
+        "band_08_2_rms": {
+          "count": 59,
+          "min": 0.0085,
+          "p50": 0.2619,
+          "p90": 0.9533,
+          "p95": 1.3784,
+          "max": 1.8935,
+          "mean": 0.4187
+        },
+        "band_2_5_rms": {
+          "count": 59,
+          "min": 0.0186,
+          "p50": 0.3634,
+          "p90": 0.9329,
+          "p95": 1.0435,
+          "max": 2.2071,
+          "mean": 0.4711
+        },
+        "band_5_12_rms": {
+          "count": 59,
+          "min": 0.0358,
+          "p50": 0.2691,
+          "p90": 0.6234,
+          "p95": 0.7543,
+          "max": 1.0559,
+          "mean": 0.3276
+        },
+        "band_12_18_rms": {
+          "count": 59,
+          "min": 0.0259,
+          "p50": 0.1147,
+          "p90": 0.4189,
+          "p95": 0.4729,
+          "max": 0.6737,
+          "mean": 0.1753
+        },
+        "band_18_30_rms": {
+          "count": 59,
+          "min": 0.0132,
+          "p50": 0.0886,
+          "p90": 0.2646,
+          "p95": 0.3375,
+          "max": 0.4307,
+          "mean": 0.1161
+        }
+      }
+    },
+    "running_vs_dwell_separation": {
+      "band_08_2_rms": {
+        "running_p50": 0.0991,
+        "dwell_p50": 0.0625,
+        "ratio": 1.58,
+        "snr_db": 4.0
+      },
+      "band_2_5_rms": {
+        "running_p50": 0.1148,
+        "dwell_p50": 0.1116,
+        "ratio": 1.03,
+        "snr_db": 0.2
+      },
+      "band_5_12_rms": {
+        "running_p50": 0.1337,
+        "dwell_p50": 0.1083,
+        "ratio": 1.24,
+        "snr_db": 1.8
+      },
+      "band_12_18_rms": {
+        "running_p50": 0.038,
+        "dwell_p50": 0.0458,
+        "ratio": 0.83,
+        "snr_db": -1.6
+      },
+      "band_18_30_rms": {
+        "running_p50": 0.0212,
+        "dwell_p50": 0.0305,
+        "ratio": 0.7,
+        "snr_db": -3.1
+      }
+    },
+    "running_vs_dwell_separation_clean": {
+      "filter": "gyro_rms<=0.25 & no_step & 3s_boundary_trim",
+      "clean_dwell_frames": 64,
+      "clean_run_frames": 437,
+      "bands": {
+        "band_08_2_rms": {
+          "running_p50": 0.0756,
+          "dwell_p50": 0.0247,
+          "ratio": 3.06,
+          "snr_db": 9.7
+        },
+        "band_2_5_rms": {
+          "running_p50": 0.0792,
+          "dwell_p50": 0.0536,
+          "ratio": 1.48,
+          "snr_db": 3.4
+        },
+        "band_5_12_rms": {
+          "running_p50": 0.1076,
+          "dwell_p50": 0.0722,
+          "ratio": 1.49,
+          "snr_db": 3.5
+        },
+        "band_12_18_rms": {
+          "running_p50": 0.0323,
+          "dwell_p50": 0.0296,
+          "ratio": 1.09,
+          "snr_db": 0.8
+        },
+        "band_18_30_rms": {
+          "running_p50": 0.0178,
+          "dwell_p50": 0.0231,
+          "ratio": 0.77,
+          "snr_db": -2.3
+        }
+      }
+    }
+  },
+  "ground_truth": {
+    "raw_count": 10,
+    "in_file_count": 10,
+    "external_count": 0,
+    "undo_count": 0,
+    "undone_count": 0,
+    "effective_state_events": 10,
+    "amap_alert_count": 0,
+    "station_dwells": [
+      {
+        "station": "汶水路",
+        "stationIndex": 2,
+        "start_s": 291.05961975,
+        "end_s": 306.340254625,
+        "duration_s": 15.3,
+        "source": "action_button",
+        "topo_nominal_s": 35,
+        "topo_max_s": 60,
+        "over_max_cap": false
+      },
+      {
+        "station": "上海马戏城",
+        "stationIndex": 3,
+        "start_s": 423.235995,
+        "end_s": 457.26097525,
+        "duration_s": 34.0,
+        "source": "action_button",
+        "topo_nominal_s": 32,
+        "topo_max_s": 60,
+        "over_max_cap": false
+      },
+      {
+        "station": "延长路",
+        "stationIndex": 4,
+        "start_s": 541.320475667,
+        "end_s": 559.602170417,
+        "duration_s": 18.3,
+        "source": "action_button",
+        "topo_nominal_s": 32,
+        "topo_max_s": 60,
+        "over_max_cap": false
+      },
+      {
+        "station": "中山北路",
+        "stationIndex": 5,
+        "start_s": 686.178369959,
+        "end_s": 728.92837125,
+        "duration_s": 42.8,
+        "source": "action_button",
+        "topo_nominal_s": 32,
+        "topo_max_s": 60,
+        "over_max_cap": false
+      }
+    ],
+    "running_segments": [
+      {
+        "from_station": "彭浦新村",
+        "to_station": "汶水路",
+        "start_s": 120.192524125,
+        "end_s": 291.05961975,
+        "duration_s": 170.9,
+        "distance_m": 1563,
+        "topo_nominal_s": 122,
+        "is_short_segment": false,
+        "delta_vs_nominal_s": 48.9
+      },
+      {
+        "from_station": "汶水路",
+        "to_station": "上海马戏城",
+        "start_s": 306.340254625,
+        "end_s": 423.235995,
+        "duration_s": 116.9,
+        "distance_m": 1433,
+        "topo_nominal_s": 120,
+        "is_short_segment": false,
+        "delta_vs_nominal_s": -3.1
+      },
+      {
+        "from_station": "上海马戏城",
+        "to_station": "延长路",
+        "start_s": 457.26097525,
+        "end_s": 541.320475667,
+        "duration_s": 84.1,
+        "distance_m": 996,
+        "topo_nominal_s": 92,
+        "is_short_segment": true,
+        "delta_vs_nominal_s": -7.9
+      },
+      {
+        "from_station": "延长路",
+        "to_station": "中山北路",
+        "start_s": 559.602170417,
+        "end_s": 686.178369959,
+        "duration_s": 126.6,
+        "distance_m": 1482,
+        "topo_nominal_s": 120,
+        "is_short_segment": false,
+        "delta_vs_nominal_s": 6.6
+      },
+      {
+        "from_station": "中山北路",
+        "to_station": "上海火车站",
+        "start_s": 728.92837125,
+        "end_s": 832.04439125,
+        "duration_s": 103.1,
+        "distance_m": 1371,
+        "topo_nominal_s": 114,
+        "is_short_segment": false,
+        "delta_vs_nominal_s": -10.9
+      }
+    ],
+    "tunnel_stops": [],
+    "amap_alerts": []
+  }
+}
