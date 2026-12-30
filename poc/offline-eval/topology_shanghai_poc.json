@@ -1,12 +1,12 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "coord_sys": "WGS-84",
   "city": "Shanghai",
-  "updated_at": "2026-12-28",
+  "updated_at": "2026-12-30",
   "notes": [
-    "All station coordinates strictly use WGS-84 (sourced from OSM/Wikidata and cross-verified against official track chainage and M2 P5 iPhone ground-truth WGS-84 fix at Hongkou Football Stadium L8).",
+    "All station coordinates strictly use WGS-84 (sourced from OSM/Wikidata and cross-verified against official track chainage, M2 P5 iPhone ground-truth WGS-84 fix at Hongkou Football Stadium L8, and M3-A 2026-12-29 GNSS logs).",
     "Never mix GCJ-02 coordinates from Amap/Baidu/Apple China maps (Shanghai GCJ-02 offset is ~480m ESE).",
-    "Initial run_time_s and dwell_s priors are derived from official Shanghai Metro track distances and timetable totals, to be refined by M3-A real commute logs."
+    "v1.1 (T4.1-b): Added optional segment waypoints for curved elevated track projection on L34, refined L34 Hongkou Football Stadium / Shanghai Railway Station / Dongbaoxing Rd platform coordinates from high-accuracy GNSS fixes, and conservatively updated L8 peak run-time priors."
   ],
   "defaults": {
     "short_segment_threshold_s": 100,
@@ -385,9 +385,9 @@
           "name": "上海火车站",
           "en_name": "Shanghai Railway Station (L3/L4 North Square)",
           "order": 0,
-          "lat": 31.251515,
-          "lon": 121.453354,
-          "coord_source": "wgs84_verified_via_track_chainage",
+          "lat": 31.252050,
+          "lon": 121.453580,
+          "coord_source": "wgs84_field_refined_m3a",
           "morphology": "ground",
           "is_transfer": true,
           "transfer_lines": ["L1", "L3", "L4"],
@@ -401,7 +401,7 @@
           },
           "shared_lines": ["L3", "L4"],
           "is_branch_junction": false,
-          "note": "3/4号线站台位于铁路北广场地面/浅高架层，与南广场1号线站台相距约295m"
+          "note": "3/4号线站台位于铁路北广场地面/浅高架层，已结合12-29换乘站台与起步定位微调，距南广场1号线站台约352m"
         },
         {
           "station_id": "L34_宝山路",
@@ -438,9 +438,9 @@
           "name": "东宝兴路",
           "en_name": "Dongbaoxing Road",
           "order": 2,
-          "lat": 31.261830,
-          "lon": 121.475710,
-          "coord_source": "osm_wgs84",
+          "lat": 31.261600,
+          "lon": 121.475695,
+          "coord_source": "wgs84_field_refined_m3a",
           "morphology": "elevated",
           "is_transfer": false,
           "transfer_lines": [],
@@ -460,9 +460,9 @@
           "name": "虹口足球场",
           "en_name": "Hongkou Football Stadium (L3 Elevated)",
           "order": 3,
-          "lat": 31.272780,
-          "lon": 121.474170,
-          "coord_source": "osm_wgs84",
+          "lat": 31.272855,
+          "lon": 121.475026,
+          "coord_source": "wgs84_field_refined_m3a",
           "morphology": "elevated",
           "is_transfer": true,
           "transfer_lines": ["L3", "L8"],
@@ -476,7 +476,7 @@
           },
           "shared_lines": ["L3"],
           "is_branch_junction": false,
-          "note": "3号线高架站台，位于8号线地下站台东北侧约80m"
+          "note": "3号线高架站台，已按12-29实测44个高精度GNSS点(med hAcc=14.2m)微调，位于8号线地下站台东北侧约136m"
         }
       ],
       "segments": [
@@ -486,6 +486,12 @@
           "to_station": "宝山路",
           "distance_m": 2017,
           "morphology": "elevated",
+          "waypoints": [
+            {"lat": 31.249650, "lon": 121.458000},
+            {"lat": 31.248480, "lon": 121.462800},
+            {"lat": 31.249380, "lon": 121.465930},
+            {"lat": 31.251200, "lon": 121.468180}
+          ],
           "run_time_s": {
             "peak_nominal": 165,
             "peak_std": 25,
@@ -495,7 +501,7 @@
           "is_short_segment": false,
           "shared_lines": ["L3", "L4"],
           "express_skip_allowed": false,
-          "note": "3/4号线共线长区间，弯道及宝山路道岔咽喉易发生早高峰进站前缓行/临停"
+          "note": "3/4号线共线长区间，弯道及宝山路道岔咽喉易发生早高峰进站前缓行/临停；已补充弯道折点消除直线投影445m弧高误差"
         },
         {
           "segment_id": "L34_宝山路__东宝兴路",
@@ -503,6 +509,11 @@
           "to_station": "东宝兴路",
           "distance_m": 1073,
           "morphology": "elevated",
+          "waypoints": [
+            {"lat": 31.255530, "lon": 121.475250},
+            {"lat": 31.257785, "lon": 121.476665},
+            {"lat": 31.259530, "lon": 121.476030}
+          ],
           "run_time_s": {
             "peak_nominal": 102,
             "peak_std": 14,
@@ -512,7 +523,7 @@
           "is_short_segment": true,
           "shared_lines": ["L3"],
           "express_skip_allowed": false,
-          "note": "宝山路分叉后首段3号线独有区间，可用于防错乘4号线校验"
+          "note": "宝山路分叉后首段3号线独有区间；已补充弯道折点消除直线投影285m弧高误差"
         },
         {
           "segment_id": "L34_东宝兴路__虹口足球场",
@@ -520,6 +531,9 @@
           "to_station": "虹口足球场",
           "distance_m": 1311,
           "morphology": "elevated",
+          "waypoints": [
+            {"lat": 31.268250, "lon": 121.475580}
+          ],
           "run_time_s": {
             "peak_nominal": 112,
             "peak_std": 14,
@@ -663,14 +677,15 @@
           "distance_m": 1277,
           "morphology": "underground",
           "run_time_s": {
-            "peak_nominal": 110,
-            "peak_std": 14,
-            "offpeak_nominal": 102,
+            "peak_nominal": 118,
+            "peak_std": 16,
+            "offpeak_nominal": 106,
             "offpeak_std": 10
           },
           "is_short_segment": false,
           "shared_lines": ["L8"],
-          "express_skip_allowed": false
+          "express_skip_allowed": false,
+          "note": "已结合12-29晚高峰实测(122.6s)保守微调高峰标称先验，待后续8号线多趟复核"
         },
         {
           "segment_id": "L8_西藏北路__中兴路",
@@ -679,14 +694,15 @@
           "distance_m": 1226,
           "morphology": "underground",
           "run_time_s": {
-            "peak_nominal": 104,
-            "peak_std": 14,
-            "offpeak_nominal": 96,
-            "offpeak_std": 9
+            "peak_nominal": 118,
+            "peak_std": 18,
+            "offpeak_nominal": 104,
+            "offpeak_std": 10
           },
-          "is_short_segment": true,
+          "is_short_segment": false,
           "shared_lines": ["L8"],
-          "express_skip_allowed": false
+          "express_skip_allowed": false,
+          "note": "已结合12-29晚高峰实测(133.8s)保守上调高峰标称并放宽std，避免单趟过拟合"
         },
         {
           "segment_id": "L8_中兴路__曲阜路",
@@ -695,14 +711,15 @@
           "distance_m": 1235,
           "morphology": "underground",
           "run_time_s": {
-            "peak_nominal": 105,
-            "peak_std": 14,
-            "offpeak_nominal": 97,
-            "offpeak_std": 9
+            "peak_nominal": 120,
+            "peak_std": 18,
+            "offpeak_nominal": 105,
+            "offpeak_std": 10
           },
-          "is_short_segment": true,
+          "is_short_segment": false,
           "shared_lines": ["L8"],
-          "express_skip_allowed": false
+          "express_skip_allowed": false,
+          "note": "已结合12-29晚高峰实测(139.8s)保守上调高峰标称并放宽std，避免单趟过拟合"
         },
         {
           "segment_id": "L8_曲阜路__人民广场",
@@ -711,15 +728,15 @@
           "distance_m": 1081,
           "morphology": "underground",
           "run_time_s": {
-            "peak_nominal": 95,
-            "peak_std": 14,
-            "offpeak_nominal": 88,
-            "offpeak_std": 9
+            "peak_nominal": 110,
+            "peak_std": 18,
+            "offpeak_nominal": 96,
+            "offpeak_std": 10
           },
-          "is_short_segment": true,
+          "is_short_segment": false,
           "shared_lines": ["L8"],
           "express_skip_allowed": false,
-          "note": "市中心极短区间，进人民广场大站前晚高峰易缓行"
+          "note": "进人民广场大站前晚高峰易缓行，已结合12-29实测(126.8s)保守上调高峰标称并放宽std"
         }
       ],
       "express_edges": []

@@ -13,6 +13,19 @@ import UserNotifications
 final class SensorLoggerManager: NSObject, ObservableObject {
     static let shared = SensorLoggerManager()
 
+    // MARK: - Persistent Keys
+    private enum PrefKey {
+        static let line = "subwaylogger.pref.line"
+        static let origin = "subwaylogger.pref.origin"
+        static let destination = "subwaylogger.pref.destination"
+        static let posture = "subwaylogger.pref.posture"
+        static let period = "subwaylogger.pref.period"
+        static let trainType = "subwaylogger.pref.trainType"
+        static let accuracyStartTier = "subwaylogger.pref.accuracyStartTier"
+        static let keepScreenAwake = "subwaylogger.pref.keepScreenAwake"
+    }
+    private var isRestoringPrefs = false
+
     // MARK: - Trip Configuration
     @Published var mode: CollectionMode = .modeA {
         didSet {
@@ -36,28 +49,78 @@ final class SensorLoggerManager: NSObject, ObservableObject {
         }
     }
     @Published var dataset: DatasetSplit = .dev
-    @Published var line: MetroLinePreset = .l8 {
+    @Published var line: MetroLinePreset = .l1 {
         didSet {
+            guard !isRestoringPrefs else { return }
             let def = line.defaultOriginDestination
             originStation = def.origin
             destinationStation = def.destination
             syncRouteFromEndpoints()
+            UserDefaults.standard.set(line.rawValue, forKey: PrefKey.line)
         }
     }
-    @Published var originStation: String = "虹口足球场" {
-        didSet { syncRouteFromEndpoints() }
+    @Published var originStation: String = "彭浦新村" {
+        didSet {
+            syncRouteFromEndpoints()
+            if !isRestoringPrefs {
+                UserDefaults.standard.set(originStation, forKey: PrefKey.origin)
+            }
+        }
     }
-    @Published var destinationStation: String = "人民广场" {
-        didSet { syncRouteFromEndpoints() }
+    @Published var destinationStation: String = "上海火车站" {
+        didSet {
+            syncRouteFromEndpoints()
+            if !isRestoringPrefs {
+                UserDefaults.standard.set(destinationStation, forKey: PrefKey.destination)
+            }
+        }
     }
     var direction: String { "\(originStation)→\(destinationStation)" }
-    @Published var period: TrafficPeriod = .peak
-    @Published var posture: DevicePosture = .pocket
-    @Published var trainType: TrainType = .new
+    @Published var period: TrafficPeriod = .peak {
+        didSet {
+            if !isRestoringPrefs {
+                UserDefaults.standard.set(period.rawValue, forKey: PrefKey.period)
+            }
+        }
+    }
+    @Published var posture: DevicePosture = .hand {
+        didSet {
+            if !isRestoringPrefs {
+                UserDefaults.standard.set(posture.rawValue, forKey: PrefKey.posture)
+            }
+            if isRecording {
+                logSysEvent(event: "metaUpdated", value: "posture=\(posture.rawValue)")
+            }
+        }
+    }
+    @Published var trainType: TrainType = .new {
+        didSet {
+            if !isRestoringPrefs {
+                UserDefaults.standard.set(trainType.rawValue, forKey: PrefKey.trainType)
+            }
+            if isRecording {
+                logSysEvent(event: "metaUpdated", value: "trainType=\(trainType.rawValue)")
+            }
+        }
+    }
     @Published var imuTargetHz: IMUSampleRate = .hz100
     @Published var accuracyPolicy: AccuracyPolicy = .rotate3St
-    @Published var accuracyStartTier: AccuracyTier = .best
-    @Published var rotationIntervalSeconds: Int = 360 // ~3 stations
+    @Published var accuracyStartTier: AccuracyTier = .best {
+        didSet {
+            if !isRestoringPrefs {
+                UserDefaults.standard.set(accuracyStartTier.rawValue, forKey: PrefKey.accuracyStartTier)
+            }
+        }
+    }
+    @Published var keepScreenAwakeDuringRecording: Bool = false {
+        didSet {
+            if !isRestoringPrefs {
+                UserDefaults.standard.set(keepScreenAwakeDuringRecording, forKey: PrefKey.keepScreenAwake)
+            }
+            updateIdleTimerPolicy()
+        }
+    }
+    @Published var rotationIntervalSeconds: Int = 360 // fallback timer (~3 stations)
     @Published var deadmanMode: DeadmanMode = .alarmKitRolling
     @Published var deadmanHorizonSeconds: Int = 90
     @Published var deadmanRefreshIntervalSeconds: Int = 25
@@ -93,15 +156,35 @@ final class SensorLoggerManager: NSObject, ObservableObject {
     @Published var statusMessage: String = "就绪（WGS-84 / 模式 A 锁定 100 Hz）"
 
     // MARK: - Single-Device Inline GT State (Same JSONL, Zero Clock Skew)
-    @Published var gtStationList: [String] = MetroLinePreset.l8.routeStations(from: "虹口足球场", to: "人民广场")
+    @Published var gtStationList: [String] = MetroLinePreset.l1.routeStations(from: "彭浦新村", to: "上海火车站")
     @Published var gtStationIndex: Int = 1
-    @Published var gtStationName: String = "虹口足球场"
+    @Published var gtStationName: String = "彭浦新村"
     @Published var gtNextPhaseIsStop: Bool = true
     @Published var gtTunnelStopped: Bool = false
     @Published var gtHistory: [GTEventRecord] = []
     @Published var gtUndoneIds: Set<Int64> = []
-    @Published var lastGtFeedback: String = "尚未打标（可页内点击或锁屏按操作按钮）"
+    @Published var lastGtFeedback: String = "尚未打标（页内一键点击，状态实时回显）"
+    @Published var lastGtEventType: GTEventType? = nil
+    @Published var lastGtStationName: String = ""
+    @Published var lastGtTimeString: String = ""
+    @Published var lastGtElapsedSeconds: Int? = nil
     private var nextInlineGtId: Int64 = 1
+    private var lastGtMonoNs: Int64? = nil
+    private var lastToggleMonoNs: Int64 = 0
+    private var departsSinceTierSwitch: Int = 0
+    private static let gtClockFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm:ss"
+        return f
+    }()
+
+    var nextStationNamePreview: String? {
+        let nextIdx = gtStationIndex // 1-based gtStationIndex -> 0-based next index
+        if nextIdx >= 0 && nextIdx < gtStationList.count {
+            return gtStationList[nextIdx]
+        }
+        return nil
+    }
 
     // MARK: - Private Services & Queues
     private let writer = JSONLFileWriter()
@@ -158,6 +241,7 @@ final class SensorLoggerManager: NSObject, ObservableObject {
 
     override init() {
         super.init()
+        restorePreferences()
         UIDevice.current.isBatteryMonitoringEnabled = true
         syncBatterySnapshot()
 
@@ -170,6 +254,46 @@ final class SensorLoggerManager: NSObject, ObservableObject {
         setupSystemObservers()
         startNetworkMonitor()
         refreshPermissions()
+    }
+
+    private func restorePreferences() {
+        isRestoringPrefs = true
+        defer { isRestoringPrefs = false }
+        let ud = UserDefaults.standard
+        if let rawLine = ud.string(forKey: PrefKey.line), let savedLine = MetroLinePreset(rawValue: rawLine) {
+            line = savedLine
+        }
+        let def = line.defaultOriginDestination
+        let savedOrigin = ud.string(forKey: PrefKey.origin)
+        let savedDest = ud.string(forKey: PrefKey.destination)
+        if let o = savedOrigin, line.sampleStations.contains(o) {
+            originStation = o
+        } else {
+            originStation = def.origin
+        }
+        if let d = savedDest, line.sampleStations.contains(d) {
+            destinationStation = d
+        } else {
+            destinationStation = def.destination
+        }
+        if let rawPosture = ud.string(forKey: PrefKey.posture), let savedPosture = DevicePosture(rawValue: rawPosture) {
+            posture = savedPosture
+        }
+        if let rawPeriod = ud.string(forKey: PrefKey.period), let savedPeriod = TrafficPeriod(rawValue: rawPeriod) {
+            period = savedPeriod
+        }
+        if let rawTrain = ud.string(forKey: PrefKey.trainType), let savedTrain = TrainType(rawValue: rawTrain) {
+            trainType = savedTrain
+        }
+        if let rawTier = ud.string(forKey: PrefKey.accuracyStartTier), let savedTier = AccuracyTier(rawValue: rawTier) {
+            accuracyStartTier = savedTier
+        }
+        keepScreenAwakeDuringRecording = ud.bool(forKey: PrefKey.keepScreenAwake)
+        syncRouteFromEndpoints()
+    }
+
+    private func updateIdleTimerPolicy() {
+        UIApplication.shared.isIdleTimerDisabled = isRecording && keepScreenAwakeDuringRecording
     }
 
     deinit {
@@ -251,7 +375,15 @@ final class SensorLoggerManager: NSObject, ObservableObject {
         gtUndoneIds = []
         gtNextPhaseIsStop = true
         gtTunnelStopped = false
-        lastGtFeedback = "已就绪：下次操作按钮将记为 station_stop（\(gtStationName)）"
+        lastGtEventType = nil
+        lastGtStationName = ""
+        lastGtTimeString = ""
+        lastGtElapsedSeconds = nil
+        lastGtMonoNs = nil
+        lastToggleMonoNs = 0
+        departsSinceTierSwitch = 0
+        syncRouteFromEndpoints()
+        lastGtFeedback = "已就绪：若已在车上，可直接点「发车/关门」（\(gtStationName)）"
 
         let initialAppState = Self.formatAppState(UIApplication.shared.applicationState)
         stateLock.withLock { st in
@@ -365,6 +497,7 @@ final class SensorLoggerManager: NSObject, ObservableObject {
         logSysEvent(event: "thermalState", value: Self.formatThermal(ProcessInfo.processInfo.thermalState))
 
         isRecording = true
+        updateIdleTimerPolicy()
         statusMessage = "采集中：\(tripId)"
     }
 
@@ -430,9 +563,17 @@ final class SensorLoggerManager: NSObject, ObservableObject {
         }
 
         isRecording = false
+        updateIdleTimerPolicy()
         lastSavedURL = closed.url
         writtenBytes = closed.bytes
-        statusMessage = String(format: "已落盘：%.1f Hz，共 %.1f KB", actualHz, Double(closed.bytes) / 1024.0)
+
+        // Auto-advance Mode A starting accuracy tier for fair 3-tier coverage across trips
+        var tierNote = ""
+        if mode == .modeA && accuracyPolicy == .rotate3St && durationSec >= 60.0 {
+            accuracyStartTier = accuracyStartTier.nextTier
+            tierNote = " · 下次起始档位已自动顺移为 \(accuracyStartTier.displayName)"
+        }
+        statusMessage = String(format: "已落盘：%.1f Hz，共 %.1f KB%@", actualHz, Double(closed.bytes) / 1024.0, tierNote)
     }
 
     /// Manual 3-station accuracy tier advance (also invoked automatically by timer in rotate_3st mode).
@@ -441,6 +582,7 @@ final class SensorLoggerManager: NSObject, ObservableObject {
         let fromTier = activeAccuracyTier
         let toTier = fromTier.nextTier
         rotationCycleIndex += 1
+        departsSinceTierSwitch = 0
         activeAccuracyTier = toTier
         stateLock.withLock { $0.activeTier = toTier }
         locationManager.desiredAccuracy = toTier.clAccuracy
@@ -502,8 +644,26 @@ final class SensorLoggerManager: NSObject, ObservableObject {
             AudioServicesPlaySystemSound(1521) // Triple error buzz if not recording
             return "未在采集中，请先在地铁采集器点击开始采集。"
         }
+        return toggleStationPhase(source: "action_button")
+    }
+
+    @discardableResult
+    func toggleStationPhaseInApp() -> String {
+        toggleStationPhase(source: "in_app")
+    }
+
+    @discardableResult
+    private func toggleStationPhase(source: String) -> String {
+        let nowMono = ClockUtil.monotonicNs()
+        // 1.2s accidental double-tap debounce on toggle button
+        if lastToggleMonoNs > 0 && (nowMono - lastToggleMonoNs) < 1_200_000_000 {
+            AudioServicesPlaySystemSound(1521)
+            lastGtFeedback = "忽略 1.2s 内误连击（如需强制修改请用下方独立按钮）"
+            return lastGtFeedback
+        }
+        lastToggleMonoNs = nowMono
         let nextEvent: GTEventType = gtNextPhaseIsStop ? .stationStop : .stationDepart
-        return recordInlineGT(nextEvent, source: "action_button")
+        return recordInlineGT(nextEvent, source: source)
     }
 
     @discardableResult
@@ -551,32 +711,52 @@ final class SensorLoggerManager: NSObject, ObservableObject {
         writer.flushNow()
         gtHistory.insert(rec, at: 0)
 
-        // Subtle silent haptic cues distinguishable in a pocket (zero audio, no dialog needed):
-        //   station_stop   -> 1 crisp Pop tap (1520)
-        //   station_depart -> 2 crisp Pop taps (1520 x2, 180ms apart)
-        //   tunnel_stop    -> 3-pulse buzz (1521)
+        // Haptic feedback + phase advancement
+        if source == "in_app" {
+            let gen = UIImpactFeedbackGenerator(style: event == .stationDepart ? .heavy : .medium)
+            gen.impactOccurred()
+        }
         switch event {
         case .stationStop:
-            AudioServicesPlaySystemSound(1520)
+            if source != "in_app" { AudioServicesPlaySystemSound(1520) }
             gtNextPhaseIsStop = false
         case .stationDepart:
-            AudioServicesPlaySystemSound(1520)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+            if source != "in_app" {
                 AudioServicesPlaySystemSound(1520)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                    AudioServicesPlaySystemSound(1520)
+                }
             }
             gtNextPhaseIsStop = true
             stepInlineStation(delta: 1)
+            // In Mode A rotate_3st: rotate cleanly right after every 3rd station departure
+            // (avoids switching tier mid-dwell; 360s timer stays as fallback when no GT is tapped)
+            if accuracyPolicy == .rotate3St {
+                departsSinceTierSwitch += 1
+                if departsSinceTierSwitch >= 3 {
+                    departsSinceTierSwitch = 0
+                    advanceAccuracyTier(reason: "gt_3st_depart")
+                    startAccuracyRotationTimer()
+                }
+            }
         case .tunnelStopStart:
             AudioServicesPlaySystemSound(1521)
             gtTunnelStopped = true
         case .tunnelStopEnd:
-            AudioServicesPlaySystemSound(1520)
+            if source != "in_app" { AudioServicesPlaySystemSound(1520) }
             gtTunnelStopped = false
         default:
-            AudioServicesPlaySystemSound(1519)
+            if source != "in_app" { AudioServicesPlaySystemSound(1519) }
         }
 
-        let msg = "已记 #\(eid) \(event.shortLabel) · \(station)(#\(stIdx))"
+        let timeStr = Self.gtClockFormatter.string(from: Date())
+        lastGtEventType = event
+        lastGtStationName = station
+        lastGtTimeString = timeStr
+        lastGtMonoNs = mono
+        lastGtElapsedSeconds = 0
+
+        let msg = "✓ 已记 #\(eid) \(event.shortLabel) · \(station)(#\(stIdx)) · \(timeStr)"
         lastGtFeedback = msg
         return msg
     }
@@ -618,12 +798,29 @@ final class SensorLoggerManager: NSObject, ObservableObject {
                 stepInlineStation(delta: -1)
             }
             gtNextPhaseIsStop = false
+            departsSinceTierSwitch = max(0, departsSinceTierSwitch - 1)
         } else if target.gtEvent == GTEventType.stationStop.rawValue {
             gtNextPhaseIsStop = true
         } else if target.gtEvent == GTEventType.tunnelStopStart.rawValue {
             gtTunnelStopped = false
         } else if target.gtEvent == GTEventType.tunnelStopEnd.rawValue {
             gtTunnelStopped = true
+        }
+
+        // Sync live status banner back to the latest remaining active GT event
+        if let prevActive = gtHistory.first(where: { $0.gtEvent != GTEventType.undo.rawValue && !gtUndoneIds.contains($0.eventId) }),
+           let prevType = GTEventType(rawValue: prevActive.gtEvent) {
+            lastGtEventType = prevType
+            lastGtStationName = prevActive.stationName
+            lastGtMonoNs = prevActive.monotonic_ns
+            lastGtElapsedSeconds = max(0, Int((mono - prevActive.monotonic_ns) / 1_000_000_000))
+            lastGtTimeString = Self.gtClockFormatter.string(from: Date(timeIntervalSince1970: Double(prevActive.epoch_ms) / 1000.0))
+        } else {
+            lastGtEventType = nil
+            lastGtStationName = ""
+            lastGtMonoNs = nil
+            lastGtElapsedSeconds = nil
+            lastGtTimeString = ""
         }
 
         let msg = "已撤回 #\(target.eventId) \(target.gtEvent)"
@@ -823,6 +1020,9 @@ final class SensorLoggerManager: NSObject, ObservableObject {
         }
 
         elapsedSeconds = Int((mono - startMonoNs) / 1_000_000_000)
+        if let gtMono = lastGtMonoNs {
+            lastGtElapsedSeconds = max(0, Int((mono - gtMono) / 1_000_000_000))
+        }
         lastImuHz = windowImu
         totalImuCount = totalImu
         writtenBytes = writer.snapshotStats().bytes

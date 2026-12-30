@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.1",
+  "status": "initial_physics_prior_t43",
+  "description": "Universal physical parameters for 1D HSMM (T4.3). Monotonic dual-band IMU likelihoods + platform extent + anti-backpull; not tuned to individual stations; ready for M4-A LOTO-CV calibration & freeze.",
+  "default_imu_fs_hz": 100,
+  "grid": {
+    "dt_s": 1.0,
+    "progress_bins": 30,
+    "dwell_bin_s": 3.0,
+    "min_dwell_hard_bins": 2,
+    "min_dwell_s": 7.0,
+    "arrive_frac_min": 0.78,
+    "arrive_dock_rate_max": 0.25
+  },
+  "transition": {
+    "p_run_to_creep": 0.03,
+    "p_creep_to_run": 0.25,
+    "p_creep_to_stop": 0.055,
+    "p_run_to_stop_direct": 0.004,
+    "p_stop_to_creep": 0.025,
+    "p_stop_to_run": 0.02,
+    "creep_speed_ratio": 0.55,
+    "dwell_launch_boost_max": 4.0,
+    "dwell_launch_min_tau_s": 7.0,
+    "dwell_hazard_floor": 0.01,
+    "dwell_hazard_max": 0.3
+  },
+  "imu": {
+    "low_band_hz": [
+      0.8,
+      8.0
+    ],
+    "high_band_hz": [
+      12.0,
+      30.0
+    ],
+    "low_mid_ms2": 0.088,
+    "low_scale_ms2": 0.032,
+    "high_mid_ms2": 0.048,
+    "high_scale_ms2": 0.02,
+    "hvec_move_mid_ms2": 0.14,
+    "hvec_move_scale_ms2": 0.085,
+    "hvec_quiet_thr_ms2": 0.085,
+    "hvec_quiet_scale_ms2": 0.035,
+    "w_low_move": 1.05,
+    "w_high_move": 0.9,
+    "w_hvec_move": 1.15,
+    "w_quiet_base": 0.7,
+    "w_quiet_hvec_bonus": 0.95,
+    "gyro_quiet_thr": 0.15,
+    "gyro_scale_low": 0.24,
+    "gyro_scale_high": 0.55,
+    "gyro_scale_hvec": 0.28,
+    "step_weight_mult": 0.2,
+    "asymmetric_station_penalty_cap": 0.03,
+    "brake_window_s": 18,
+    "brake_hvec_thr": 0.28,
+    "no_brake_stop_penalty": 0.75,
+    "coasting_hvec_thr": 0.11,
+    "coasting_stop_penalty": 1.25,
+    "quiet_streak_for_stop_s": 5,
+    "max_frame_ll_span": 2.6
+  },
+  "location": {
+    "transition_exclude_s": 10.0,
+    "max_lag_ms": 15000.0,
+    "same_sec_dedup_s": 1.0,
+    "max_hacc_m": 250.0,
+    "max_hacc_seg_frac": 0.6,
+    "max_cross_track_m": 160.0,
+    "platform_half_len_m": 90.0,
+    "loc_decorrelation_s": 4.0,
+    "gnss_sigma_floor_m": 45.0,
+    "underground_wifi_sigma_floor_m": 120.0,
+    "cross_track_sigma_slope": 0.8,
+    "gnss_moving_speed_mps": 3.0,
+    "gnss_stopped_speed_mps": 1.0,
+    "gnss_speed_ll_weight": 1.4,
+    "anti_backpull_enabled": true,
+    "anti_backpull_margin_m": 45.0,
+    "gnss_max_ll_span": 3.2,
+    "wifi_max_ll_span": 1.8
+  },
+  "trigger": {
+    "strong_threshold": 0.75,
+    "light_threshold": 0.25,
+    "light_sustain_s": 6,
+    "light_escalation_s": 18.0,
+    "warn_eta_s": 55.0
+  }
+}

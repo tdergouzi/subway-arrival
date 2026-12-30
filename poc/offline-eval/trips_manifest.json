@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-30",
+  "raw_dir": "../data/raw",
+  "notes": [
+    "Declarative manifest for Phase 0 offline evaluation (dev / holdout split, posture overrides, and exclusion of preflight/transfer logs).",
+    "effective_posture corrects iPhone 15 Pro Max Pocket Detection hardware artifacts where 0934_L34 (in_app) and 1836_L8 / 1852_L1 (dark-screen hand) were tagged as pocket in meta."
+  ],
+  "trips": [
+    {
+      "trip_id": "0908_L1",
+      "file": "trip_20261229_0908_ios_L1_modeA_pocket.jsonl",
+      "include": true,
+      "role": "commute_trip",
+      "split": "dev",
+      "line": "L1",
+      "start_station": "彭浦新村",
+      "end_station": "上海火车站",
+      "period": "peak",
+      "meta_posture": "pocket",
+      "effective_posture": "pocket",
+      "train_type": "new",
+      "notes": "L1 早高峰南行，真实裤兜姿态（含3处旧版ProvidesDialog掏出确认微扰）；连续4地下站0锚点。"
+    },
+    {
+      "trip_id": "0934_L34",
+      "file": "trip_20261229_0934_ios_L34_modeA_pocket.jsonl",
+      "include": true,
+      "role": "commute_trip",
+      "split": "dev",
+      "line": "L34",
+      "start_station": "上海火车站",
+      "end_station": "虹口足球场",
+      "period": "peak",
+      "meta_posture": "pocket",
+      "effective_posture": "hand",
+      "train_type": "new",
+      "notes": "L34 早高峰全高架，实际为亮屏 in_app 半手持（lock=0%），停站高干扰 52.2%。"
+    },
+    {
+      "trip_id": "1836_L8",
+      "file": "trip_20261229_1836_ios_L8_modeA_pocket.jsonl",
+      "include": true,
+      "role": "commute_trip",
+      "split": "dev",
+      "line": "L8",
+      "start_station": "虹口足球场",
+      "end_station": "人民广场",
+      "period": "peak",
+      "meta_posture": "pocket",
+      "effective_posture": "hand",
+      "train_type": "new",
+      "notes": "L8 晚高峰全地下5站；受iPhone口袋防误触影响实际为手持息屏（lock=77%），连续4站0锚点。"
+    },
+    {
+      "trip_id": "1852_L1",
+      "file": "trip_20261229_1852_ios_L1_modeA_pocket.jsonl",
+      "include": true,
+      "role": "commute_trip",
+      "split": "dev",
+      "line": "L1",
+      "start_station": "人民广场",
+      "end_station": "彭浦新村",
+      "period": "peak",
+      "meta_posture": "pocket",
+      "effective_posture": "hand",
+      "train_type": "new",
+      "notes": "L1 晚高峰9站全段（7地下+2高架，含4个<100s极短区间）；实际为手持息屏（lock=87.8%）；含上海火车站离站13.5s后滞后Wi-Fi缓存双点。"
+    },
+    {
+      "trip_id": "0923_L1_transfer",
+      "file": "trip_20261229_0923_ios_L1_modeA_pocket.jsonl",
+      "include": false,
+      "role": "transfer_study",
+      "split": "excluded",
+      "line": "L1",
+      "meta_posture": "pocket",
+      "effective_posture": "pocket",
+      "notes": "上海火车站1->3换乘通道专项摸底样本（含2条误按脏GT），严禁混入站间评估统计。"
+    },
+    {
+      "trip_id": "preflight_P1_P4",
+      "file": "trip_20261228_1124_ios_preflight_modeA_pocket.jsonl",
+      "include": false,
+      "role": "preflight",
+      "split": "excluded",
+      "notes": "M2 P1/P4 室内锁屏保活与Action Button盲按预检日志。"
+    },
+    {
+      "trip_id": "preflight_P5",
+      "file": "trip_20261228_1452_ios_preflight_modeA_pocket.jsonl",
+      "include": false,
+      "role": "preflight",
+      "split": "excluded",
+      "notes": "M2 P5 虹口足球场8号线地面WGS-84坐标核验预检日志。"
+    }
+  ]
+}

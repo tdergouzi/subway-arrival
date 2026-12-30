@@ -84,11 +84,15 @@ def verify_topology(
         for i, seg in enumerate(segments):
             s_a, s_b = stations[i], stations[i + 1]
             straight_m = haversine_m(s_a["lat"], s_a["lon"], s_b["lat"], s_b["lon"])
+            poly_m = topo.get_segment_polyline_length_m(lid, i) or straight_m
             track_m = float(seg["distance_m"])
             ratio = track_m / straight_m if straight_m > 0 else 0.0
+            poly_ratio = track_m / poly_m if poly_m > 0 else 0.0
+            wp_count = len(seg.get("waypoints", []))
             short_tag = " [SHORT<100s]" if seg.get("is_short_segment") else ""
             shared_tag = f" [SHARED:{'/'.join(seg.get('shared_lines', []))}]" if len(seg.get("shared_lines", [])) > 1 else ""
             portal_tag = f" [PORTAL:{seg['morphology_transition']}]" if seg.get("morphology_transition") else ""
+            wp_tag = f" [WP:{wp_count} poly={poly_m:.0f}m pr={poly_ratio:.3f}]" if wp_count > 0 else ""
             status = "OK"
             if not (0.90 <= ratio <= 1.30):
                 status = "WARN"
@@ -96,11 +100,17 @@ def verify_topology(
                 warnings.append(
                     f"RATIO_ANOMALY {seg['segment_id']}: track={track_m:.0f}m, straight={straight_m:.1f}m, ratio={ratio:.3f}"
                 )
+            if wp_count > 0 and not (0.85 <= poly_ratio <= 1.15):
+                status = "WARN"
+                ok = False
+                warnings.append(
+                    f"POLY_RATIO_ANOMALY {seg['segment_id']}: track={track_m:.0f}m, poly={poly_m:.1f}m, poly_ratio={poly_ratio:.3f}"
+                )
             print(
                 f"    {s_a['name']} <-> {s_b['name']}: "
                 f"straight={straight_m:6.1f}m | track={track_m:5.0f}m | ratio={ratio:.3f} | "
                 f"{seg['morphology']:11s} | run={seg['run_time_s']['offpeak_nominal']}/{seg['run_time_s']['peak_nominal']}s"
-                f"{short_tag}{shared_tag}{portal_tag} [{status}]"
+                f"{short_tag}{shared_tag}{portal_tag}{wp_tag} [{status}]"
             )
 
     # 2. Cross-line transfer platform consistency

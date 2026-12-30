@@ -88,8 +88,42 @@ class ProjectionResult:
     nearest_station_along_m: float
 
 
+@dataclass
+class DirectedRoute:
+    """Ordered directed route along a single metro line (handles forward & reverse travel)."""
+
+    line_id: str
+    direction: str  # "forward" (order ascending) or "reverse" (order descending)
+    stations: List[Dict[str, Any]]
+    segments: List[Dict[str, Any]]  # len == len(stations) - 1, aligned to travel direction
+    station_route_chainage_m: List[float]
+    station_line_chainage_m: List[float]
+    total_length_m: float
+
+    def line_chainage_to_route_chainage(self, line_chainage_m: float) -> float:
+        """Convert canonical line chainage_m to monotonically increasing route chainage_m."""
+        s0 = self.station_line_chainage_m[0]
+        if self.direction == "forward":
+            return line_chainage_m - s0
+        return s0 - line_chainage_m
+
+    def station_index(self, station_name: str) -> Optional[int]:
+        for idx, st in enumerate(self.stations):
+            if st["name"] == station_name:
+                return idx
+        return None
+
+
+def _parse_waypoint_latlon(wp: Any) -> Tuple[float, float]:
+    if isinstance(wp, dict):
+        return float(wp["lat"]), float(wp["lon"])
+    if isinstance(wp, (list, tuple)) and len(wp) >= 2:
+        return float(wp[0]), float(wp[1])
+    raise ValueError(f"Unsupported waypoint format: {wp!r}")
+
+
 class MetroTopology:
-    """In-memory representation of topology_shanghai_poc.json with 1D track projection."""
+    """In-memory representation of topology_shanghai_poc.json with 1D polyline track projection."""
 
     def __init__(self, data: Dict[str, Any], source_path: Optional[Path] = None) -> None:
         if data.get("coord_sys") != "WGS-84":
@@ -101,6 +135,8 @@ class MetroTopology:
         self._station_chainage: Dict[str, Dict[str, float]] = {}
         self._line_ref: Dict[str, Tuple[float, float]] = {}
         self._line_xy: Dict[str, List[Tuple[float, float]]] = {}
+        # Per-line, per-segment polyline vertices in local XY and cumulative lengths
+        self._segment_polylines: Dict[str, List[Tuple[List[Tuple[float, float]], List[float], float]]] = {}
 
         for line_id, line_obj in self.lines.items():
             self._alias_map[line_id.upper()] = line_id
@@ -121,11 +157,29 @@ class MetroTopology:
 
             chainage: Dict[str, float] = {stations[0]["name"]: 0.0}
             cum = 0.0
+            seg_polys: List[Tuple[List[Tuple[float, float]], List[float], float]] = []
             for idx, seg in enumerate(segments):
                 cum += float(seg["distance_m"])
                 if idx + 1 < len(stations):
                     chainage[stations[idx + 1]["name"]] = cum
+                    s_a = stations[idx]
+                    s_b = stations[idx + 1]
+                    poly_ll: List[Tuple[float, float]] = [(float(s_a["lat"]), float(s_a["lon"]))]
+                    for wp in seg.get("waypoints", []):
+                        poly_ll.append(_parse_waypoint_latlon(wp))
+                    poly_ll.append((float(s_b["lat"]), float(s_b["lon"])))
+
+                    poly_xy = [latlon_to_local_xy_m(la, lo, ref_lat, ref_lon) for la, lo in poly_ll]
+                    cum_len = [0.0]
+                    for m in range(len(poly_xy) - 1):
+                        d_edge = math.hypot(
+                            poly_xy[m + 1][0] - poly_xy[m][0],
+                            poly_xy[m + 1][1] - poly_xy[m][1],
+                        )
+                        cum_len.append(cum_len[-1] + d_edge)
+                    seg_polys.append((poly_xy, cum_len, cum_len[-1]))
             self._station_chainage[line_id] = chainage
+            self._segment_polylines[line_id] = seg_polys
 
     @classmethod
     def load(cls, path: Optional[Path] = None) -> "MetroTopology":
@@ -164,8 +218,66 @@ class MetroTopology:
             return None
         return self._station_chainage.get(resolved, {}).get(station_name)
 
+    def get_segment_polyline_length_m(self, line_id: str, segment_index: int) -> Optional[float]:
+        resolved = self.resolve_line_id(line_id)
+        if not resolved:
+            return None
+        polys = self._segment_polylines.get(resolved, [])
+        if 0 <= segment_index < len(polys):
+            return polys[segment_index][2]
+        return None
+
+    def build_directed_route(
+        self, line_id: str, start_station: str, end_station: str
+    ) -> DirectedRoute:
+        """Build an ordered directed route between two stations on an active line."""
+        resolved = self.resolve_line_id(line_id)
+        if not resolved:
+            raise KeyError(f"Line '{line_id}' not active in topology")
+        stations = self.lines[resolved]["stations"]
+        segments = self.lines[resolved]["segments"]
+        name_to_idx = {st["name"]: i for i, st in enumerate(stations)}
+        if start_station not in name_to_idx:
+            raise KeyError(f"Start station '{start_station}' not found on {resolved}")
+        if end_station not in name_to_idx:
+            raise KeyError(f"End station '{end_station}' not found on {resolved}")
+
+        i0 = name_to_idx[start_station]
+        i1 = name_to_idx[end_station]
+        if i0 == i1:
+            raise ValueError(f"Start and end station cannot be identical: {start_station}")
+
+        if i0 < i1:
+            direction = "forward"
+            route_stations = [dict(stations[i]) for i in range(i0, i1 + 1)]
+            route_segments = [dict(segments[i]) for i in range(i0, i1)]
+        else:
+            direction = "reverse"
+            route_stations = [dict(stations[i]) for i in range(i0, i1 - 1, -1)]
+            route_segments = []
+            for i in range(i0 - 1, i1 - 1, -1):
+                seg = dict(segments[i])
+                # Flip from/to metadata to align with travel direction
+                seg["from_station"], seg["to_station"] = seg["to_station"], seg["from_station"]
+                route_segments.append(seg)
+
+        line_ch = [self._station_chainage[resolved][st["name"]] for st in route_stations]
+        route_ch = [0.0]
+        for seg in route_segments:
+            route_ch.append(route_ch[-1] + float(seg["distance_m"]))
+
+        return DirectedRoute(
+            line_id=resolved,
+            direction=direction,
+            stations=route_stations,
+            segments=route_segments,
+            station_route_chainage_m=route_ch,
+            station_line_chainage_m=line_ch,
+            total_length_m=route_ch[-1],
+        )
+
     def project_point(self, line_id: str, lat: float, lon: float) -> ProjectionResult:
-        """Project a WGS-84 point onto the piecewise-linear 1D track of a given line."""
+        """Project a WGS-84 point onto the piecewise-linear 1D track (with optional segment waypoints)."""
         resolved = self.resolve_line_id(line_id)
         if not resolved:
             raise KeyError(f"Line '{line_id}' not active in topology")
@@ -174,40 +286,43 @@ class MetroTopology:
         stations = line_obj["stations"]
         segments = line_obj["segments"]
         ref_lat, ref_lon = self._line_ref[resolved]
-        pts = self._line_xy[resolved]
+        seg_polys = self._segment_polylines[resolved]
         px, py = latlon_to_local_xy_m(lat, lon, ref_lat, ref_lon)
 
         best_dist = float("inf")
         best_signed = 0.0
         best_seg_idx = 0
-        best_t = 0.0
+        best_seg_frac = 0.0
 
-        for idx in range(len(pts) - 1):
-            ax, ay = pts[idx]
-            bx, by = pts[idx + 1]
-            vx, vy = bx - ax, by - ay
-            seg_len_sq = vx * vx + vy * vy
-            if seg_len_sq <= 1e-9:
-                t = 0.0
-            else:
-                t = ((px - ax) * vx + (py - ay) * vy) / seg_len_sq
-                t = max(0.0, min(1.0, t))
-            qx = ax + t * vx
-            qy = ay + t * vy
-            dx = px - qx
-            dy = py - qy
-            dist = math.hypot(dx, dy)
-            if dist < best_dist:
-                best_dist = dist
-                best_seg_idx = idx
-                best_t = t
-                # Cross product sign: positive = left of forward track direction
-                cross = vx * (py - ay) - vy * (px - ax)
-                best_signed = dist if cross >= 0 else -dist
+        for seg_idx, (poly_xy, cum_len, total_poly_len) in enumerate(seg_polys):
+            for m in range(len(poly_xy) - 1):
+                ax, ay = poly_xy[m]
+                bx, by = poly_xy[m + 1]
+                vx, vy = bx - ax, by - ay
+                edge_len_sq = vx * vx + vy * vy
+                if edge_len_sq <= 1e-9:
+                    sub_t = 0.0
+                else:
+                    sub_t = ((px - ax) * vx + (py - ay) * vy) / edge_len_sq
+                    sub_t = max(0.0, min(1.0, sub_t))
+                qx = ax + sub_t * vx
+                qy = ay + sub_t * vy
+                dx = px - qx
+                dy = py - qy
+                dist = math.hypot(dx, dy)
+                if dist < best_dist:
+                    best_dist = dist
+                    best_seg_idx = seg_idx
+                    edge_len = math.sqrt(edge_len_sq)
+                    along_poly = cum_len[m] + sub_t * edge_len
+                    best_seg_frac = (along_poly / total_poly_len) if total_poly_len > 1e-9 else 0.0
+                    # Cross product sign: positive = left of forward track direction
+                    cross = vx * (py - ay) - vy * (px - ax)
+                    best_signed = dist if cross >= 0 else -dist
 
         seg = segments[best_seg_idx]
         s0 = self._station_chainage[resolved][stations[best_seg_idx]["name"]]
-        chainage_m = s0 + best_t * float(seg["distance_m"])
+        chainage_m = s0 + best_seg_frac * float(seg["distance_m"])
 
         # Nearest station (2D Haversine and 1D along-track)
         nearest_st = None
@@ -229,7 +344,7 @@ class MetroTopology:
             segment_index=best_seg_idx,
             segment_from=seg["from_station"],
             segment_to=seg["to_station"],
-            segment_frac=best_t,
+            segment_frac=best_seg_frac,
             segment_morphology=seg["morphology"],
             nearest_station_name=nearest_st["name"],
             nearest_station_dist_2d_m=nearest_2d,
