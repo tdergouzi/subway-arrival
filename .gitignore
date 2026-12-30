@@ -23,3 +23,8 @@ venv/
 # Phase 0 raw large sensor logs (keep schema/samples, ignore raw trips)
 poc/data/raw/*.jsonl
 poc/data/raw/*.jsonl.gz
+
+# Keep design assets local, including HTML prototypes with embedded images.
+/design/**
+!/design/**/
+!/design/**/*.md
