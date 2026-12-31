@@ -117,8 +117,11 @@ def verify_topology(
     print("\n[2] Cross-Line Transfer Platform Consistency (Anti-GCJ-02 Split Check)")
     transfer_pairs = [
         ("人民广场", "L1", "L8", 220.0),
+        ("人民广场", "L1", "L2", 200.0),
+        ("人民广场", "L2", "L8", 220.0),
         ("上海火车站", "L1", "L34", 380.0),
         ("虹口足球场", "L34", "L8", 200.0),
+        ("中山公园", "L34", "L2", 200.0),
     ]
     for name, l_a, l_b, max_expected_m in transfer_pairs:
         st_a = topo.get_station(l_a, name)

@@ -1,12 +1,13 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "coord_sys": "WGS-84",
   "city": "Shanghai",
-  "updated_at": "2026-12-30",
+  "updated_at": "2026-12-31",
   "notes": [
-    "All station coordinates strictly use WGS-84 (sourced from OSM/Wikidata and cross-verified against official track chainage, M2 P5 iPhone ground-truth WGS-84 fix at Hongkou Football Stadium L8, and M3-A 2026-12-29 GNSS logs).",
+    "All station coordinates strictly use WGS-84 (sourced from OSM/Wikidata and cross-verified against official track chainage, M2 P5 iPhone ground-truth WGS-84 fix at Hongkou Football Stadium L8, and M3-A 2026-12-29/31 GNSS logs).",
     "Never mix GCJ-02 coordinates from Amap/Baidu/Apple China maps (Shanghai GCJ-02 offset is ~480m ESE).",
-    "v1.1 (T4.1-b): Added optional segment waypoints for curved elevated track projection on L34, refined L34 Hongkou Football Stadium / Shanghai Railway Station / Dongbaoxing Rd platform coordinates from high-accuracy GNSS fixes, and conservatively updated L8 peak run-time priors."
+    "v1.1 (T4.1-b): Added optional segment waypoints for curved elevated track projection on L34, refined L34 Hongkou Football Stadium / Shanghai Railway Station / Dongbaoxing Rd platform coordinates, and conservatively updated L8 peak run-time priors.",
+    "v1.2 (M3-A Batch 2): Extended L34 westward (中山公园↔上海火车站, 5 new elevated stations + curve waypoints verified by 12-31 GNSS) and promoted L2 (中山公园↔人民广场, 5 deep-underground stations) from placeholder to active_poc."
   ],
   "defaults": {
     "short_segment_threshold_s": 100,
@@ -376,15 +377,127 @@
       "name": "上海地铁3号线（含3/4号线共线段）",
       "aliases": ["L34", "L3", "L4", "3", "3号线", "3/4号线"],
       "status": "active_poc",
-      "coverage": "上海火车站 ↔ 宝山路（3/4共线北端分叉） ↔ 东宝兴路 ↔ 虹口足球场（全高架）",
-      "train_characteristics": "高架露天运行，GNSS信号优良；上海火车站—宝山路为3/4共线段，宝山路站东侧咽喉道岔早高峰易排队缓行",
-      "shared_corridor_notes": "上海火车站—宝山路为3/4共线区段；过宝山路后3号线继续向北至东宝兴路、虹口足球场，4号线分叉向东往海伦路",
+      "coverage": "中山公园 ↔ 上海火车站 ↔ 宝山路（3/4共线北端分叉） ↔ 东宝兴路 ↔ 虹口足球场（全高架）",
+      "train_characteristics": "高架露天运行，GNSS信号优良；中山公园—宝山路为3/4共线段，宝山路站东侧咽喉道岔早高峰易排队缓行",
+      "shared_corridor_notes": "中山公园—宝山路为3/4共线区段；过宝山路后3号线继续向北至东宝兴路、虹口足球场，4号线分叉向东往海伦路",
       "stations": [
+        {
+          "station_id": "L34_中山公园",
+          "name": "中山公园",
+          "en_name": "Zhongshan Park (L3/L4 Elevated)",
+          "order": 0,
+          "lat": 31.219718,
+          "lon": 121.411023,
+          "coord_source": "wgs84_field_gnss_m3a_batch2",
+          "morphology": "elevated",
+          "is_transfer": true,
+          "transfer_lines": ["L2", "L3", "L4"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 50,
+            "peak_std": 15,
+            "offpeak_nominal": 38,
+            "offpeak_std": 10,
+            "max_s": 90
+          },
+          "shared_lines": ["L3", "L4"],
+          "is_branch_junction": false,
+          "note": "12-31实测13个高精度GNSS点(med hAcc=10.3m)，距L2地下站台约112m"
+        },
+        {
+          "station_id": "L34_金沙江路",
+          "name": "金沙江路",
+          "en_name": "Jinshajiang Road",
+          "order": 1,
+          "lat": 31.233692,
+          "lon": 121.408252,
+          "coord_source": "wgs84_field_gnss_m3a_batch2",
+          "morphology": "elevated",
+          "is_transfer": true,
+          "transfer_lines": ["L3", "L4", "L13"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 42,
+            "peak_std": 12,
+            "offpeak_nominal": 32,
+            "offpeak_std": 8,
+            "max_s": 90
+          },
+          "shared_lines": ["L3", "L4"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L34_曹杨路",
+          "name": "曹杨路",
+          "en_name": "Caoyang Road",
+          "order": 2,
+          "lat": 31.240740,
+          "lon": 121.412349,
+          "coord_source": "wgs84_field_gnss_m3a_batch2",
+          "morphology": "elevated",
+          "is_transfer": true,
+          "transfer_lines": ["L3", "L4", "L11", "L14"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 45,
+            "peak_std": 13,
+            "offpeak_nominal": 32,
+            "offpeak_std": 9,
+            "max_s": 90
+          },
+          "shared_lines": ["L3", "L4"],
+          "is_branch_junction": false,
+          "note": "12-31实测22个高精度GNSS点(med hAcc=14.1m)"
+        },
+        {
+          "station_id": "L34_镇坪路",
+          "name": "镇坪路",
+          "en_name": "Zhenping Road",
+          "order": 3,
+          "lat": 31.248260,
+          "lon": 121.424970,
+          "coord_source": "wgs84_field_gnss_m3a_batch2",
+          "morphology": "elevated",
+          "is_transfer": true,
+          "transfer_lines": ["L3", "L4", "L7"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 42,
+            "peak_std": 12,
+            "offpeak_nominal": 30,
+            "offpeak_std": 8,
+            "max_s": 90
+          },
+          "shared_lines": ["L3", "L4"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L34_中潭路",
+          "name": "中潭路",
+          "en_name": "Zhongtan Road",
+          "order": 4,
+          "lat": 31.256350,
+          "lon": 121.435150,
+          "coord_source": "wgs84_field_gnss_m3a_batch2",
+          "morphology": "elevated",
+          "is_transfer": false,
+          "transfer_lines": [],
+          "is_major_transfer": false,
+          "dwell_s": {
+            "peak_nominal": 32,
+            "peak_std": 9,
+            "offpeak_nominal": 28,
+            "offpeak_std": 8,
+            "max_s": 60
+          },
+          "shared_lines": ["L3", "L4"],
+          "is_branch_junction": false
+        },
         {
           "station_id": "L34_上海火车站",
           "name": "上海火车站",
           "en_name": "Shanghai Railway Station (L3/L4 North Square)",
-          "order": 0,
+          "order": 5,
           "lat": 31.252050,
           "lon": 121.453580,
           "coord_source": "wgs84_field_refined_m3a",
@@ -407,7 +520,7 @@
           "station_id": "L34_宝山路",
           "name": "宝山路",
           "en_name": "Baoshan Road",
-          "order": 1,
+          "order": 6,
           "lat": 31.253333,
           "lon": 121.471389,
           "coord_source": "osm_wgs84",
@@ -437,7 +550,7 @@
           "station_id": "L34_东宝兴路",
           "name": "东宝兴路",
           "en_name": "Dongbaoxing Road",
-          "order": 2,
+          "order": 7,
           "lat": 31.261600,
           "lon": 121.475695,
           "coord_source": "wgs84_field_refined_m3a",
@@ -459,7 +572,7 @@
           "station_id": "L34_虹口足球场",
           "name": "虹口足球场",
           "en_name": "Hongkou Football Stadium (L3 Elevated)",
-          "order": 3,
+          "order": 8,
           "lat": 31.272855,
           "lon": 121.475026,
           "coord_source": "wgs84_field_refined_m3a",
@@ -480,6 +593,104 @@
         }
       ],
       "segments": [
+        {
+          "segment_id": "L34_中山公园__金沙江路",
+          "from_station": "中山公园",
+          "to_station": "金沙江路",
+          "distance_m": 1664,
+          "morphology": "elevated",
+          "waypoints": [
+            {"lat": 31.225220, "lon": 121.408436},
+            {"lat": 31.228776, "lon": 121.407397}
+          ],
+          "run_time_s": {
+            "peak_nominal": 142,
+            "peak_std": 18,
+            "offpeak_nominal": 130,
+            "offpeak_std": 12
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L3", "L4"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L34_金沙江路__曹杨路",
+          "from_station": "金沙江路",
+          "to_station": "曹杨路",
+          "distance_m": 903,
+          "morphology": "elevated",
+          "waypoints": [
+            {"lat": 31.236952, "lon": 121.409700}
+          ],
+          "run_time_s": {
+            "peak_nominal": 115,
+            "peak_std": 15,
+            "offpeak_nominal": 105,
+            "offpeak_std": 10
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L3", "L4"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L34_曹杨路__镇坪路",
+          "from_station": "曹杨路",
+          "to_station": "镇坪路",
+          "distance_m": 1409,
+          "morphology": "elevated",
+          "waypoints": [
+            {"lat": 31.244172, "lon": 121.418093}
+          ],
+          "run_time_s": {
+            "peak_nominal": 132,
+            "peak_std": 16,
+            "offpeak_nominal": 120,
+            "offpeak_std": 12
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L3", "L4"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L34_镇坪路__中潭路",
+          "from_station": "镇坪路",
+          "to_station": "中潭路",
+          "distance_m": 1473,
+          "morphology": "elevated",
+          "waypoints": [
+            {"lat": 31.252247, "lon": 121.429645},
+            {"lat": 31.255502, "lon": 121.432215}
+          ],
+          "run_time_s": {
+            "peak_nominal": 132,
+            "peak_std": 16,
+            "offpeak_nominal": 120,
+            "offpeak_std": 12
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L3", "L4"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L34_中潭路__上海火车站",
+          "from_station": "中潭路",
+          "to_station": "上海火车站",
+          "distance_m": 1727,
+          "morphology": "elevated",
+          "waypoints": [
+            {"lat": 31.256745, "lon": 121.439537},
+            {"lat": 31.252796, "lon": 121.450401}
+          ],
+          "run_time_s": {
+            "peak_nominal": 155,
+            "peak_std": 20,
+            "offpeak_nominal": 142,
+            "offpeak_std": 14
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L3", "L4"],
+          "express_skip_allowed": false
+        },
         {
           "segment_id": "L34_上海火车站__宝山路",
           "from_station": "上海火车站",
@@ -743,16 +954,192 @@
     },
     "L2": {
       "line_id": "L2",
-      "name": "上海地铁2号线（预留扩展）",
+      "name": "上海地铁2号线",
       "aliases": ["L2", "2", "2号线"],
-      "status": "placeholder",
-      "coverage": "龙阳路 ↔ 中山公园（组2深层过江与商圈Wi-Fi干扰验证，待补充WGS-84站台坐标）",
-      "planned_stations": [
-        "龙阳路", "世纪公园", "上海科技馆", "世纪大道", "东昌路",
-        "陆家嘴", "南京东路", "人民广场", "南京西路", "静安寺", "江苏路", "中山公园"
+      "status": "active_poc",
+      "coverage": "中山公园 ↔ 江苏路 ↔ 静安寺 ↔ 南京西路 ↔ 人民广场（市中心全地下核心商圈段）",
+      "train_characteristics": "8节A型车，全地下深埋，市中心核心商圈高客流与高密度地下Wi-Fi/宏站环境",
+      "shared_corridor_notes": "全地下独立运行；中山公园接L3/L4，人民广场接L1/L8",
+      "stations": [
+        {
+          "station_id": "L2_中山公园",
+          "name": "中山公园",
+          "en_name": "Zhongshan Park (L2 Underground)",
+          "order": 0,
+          "lat": 31.220388,
+          "lon": 121.411896,
+          "coord_source": "wgs84_field_anchored_m3a_batch2",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": ["L2", "L3", "L4"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 50,
+            "peak_std": 15,
+            "offpeak_nominal": 38,
+            "offpeak_std": 10,
+            "max_s": 90
+          },
+          "shared_lines": ["L2"],
+          "is_branch_junction": false,
+          "note": "12-31实测L2站台WGS-84锚点(med hAcc=45.1m)，距L34高架站台约112m"
+        },
+        {
+          "station_id": "L2_江苏路",
+          "name": "江苏路",
+          "en_name": "Jiangsu Road",
+          "order": 1,
+          "lat": 31.222540,
+          "lon": 121.426550,
+          "coord_source": "osm_wgs84_verified_chainage",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": ["L2", "L11"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 45,
+            "peak_std": 12,
+            "offpeak_nominal": 35,
+            "offpeak_std": 9,
+            "max_s": 90
+          },
+          "shared_lines": ["L2"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L2_静安寺",
+          "name": "静安寺",
+          "en_name": "Jing'an Temple",
+          "order": 2,
+          "lat": 31.225580,
+          "lon": 121.441400,
+          "coord_source": "osm_wgs84_verified_chainage",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": ["L2", "L7", "L14"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 50,
+            "peak_std": 14,
+            "offpeak_nominal": 38,
+            "offpeak_std": 10,
+            "max_s": 90
+          },
+          "shared_lines": ["L2"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L2_南京西路",
+          "name": "南京西路",
+          "en_name": "West Nanjing Road",
+          "order": 3,
+          "lat": 31.231750,
+          "lon": 121.455700,
+          "coord_source": "osm_wgs84_verified_chainage",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": ["L2", "L12", "L13"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 48,
+            "peak_std": 13,
+            "offpeak_nominal": 38,
+            "offpeak_std": 10,
+            "max_s": 90
+          },
+          "shared_lines": ["L2"],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L2_人民广场",
+          "name": "人民广场",
+          "en_name": "People's Square (L2 Underground)",
+          "order": 4,
+          "lat": 31.234550,
+          "lon": 121.469950,
+          "coord_source": "osm_wgs84_verified_chainage",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": ["L1", "L2", "L8"],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 55,
+            "peak_std": 16,
+            "offpeak_nominal": 42,
+            "offpeak_std": 11,
+            "max_s": 90
+          },
+          "shared_lines": ["L2"],
+          "is_branch_junction": false,
+          "note": "2号线地下站台，距1号线站台约76m、距8号线站台约101m"
+        }
       ],
-      "stations": [],
-      "segments": [],
+      "segments": [
+        {
+          "segment_id": "L2_中山公园__江苏路",
+          "from_station": "中山公园",
+          "to_station": "江苏路",
+          "distance_m": 1469,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 134,
+            "peak_std": 16,
+            "offpeak_nominal": 124,
+            "offpeak_std": 12
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L2"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L2_江苏路__静安寺",
+          "from_station": "江苏路",
+          "to_station": "静安寺",
+          "distance_m": 1384,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 130,
+            "peak_std": 16,
+            "offpeak_nominal": 120,
+            "offpeak_std": 12
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L2"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L2_静安寺__南京西路",
+          "from_station": "静安寺",
+          "to_station": "南京西路",
+          "distance_m": 1482,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 136,
+            "peak_std": 16,
+            "offpeak_nominal": 126,
+            "offpeak_std": 12
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L2"],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L2_南京西路__人民广场",
+          "from_station": "南京西路",
+          "to_station": "人民广场",
+          "distance_m": 1435,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 132,
+            "peak_std": 16,
+            "offpeak_nominal": 122,
+            "offpeak_std": 12
+          },
+          "is_short_segment": false,
+          "shared_lines": ["L2"],
+          "express_skip_allowed": false
+        }
+      ],
       "express_edges": []
     },
     "L9": {

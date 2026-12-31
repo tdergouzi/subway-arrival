@@ -1,10 +1,11 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-30",
+  "updated_at": "2026-12-31",
   "raw_dir": "../data/raw",
   "notes": [
-    "Declarative manifest for Phase 0 offline evaluation (dev / holdout split, posture overrides, and exclusion of preflight/transfer logs).",
-    "effective_posture corrects iPhone 15 Pro Max Pocket Detection hardware artifacts where 0934_L34 (in_app) and 1836_L8 / 1852_L1 (dark-screen hand) were tagged as pocket in meta."
+    "Declarative manifest for Phase 0 offline evaluation (dev / holdout split, posture overrides, and exclusion of preflight/transfer/single-hop logs).",
+    "effective_posture corrects iPhone 15 Pro Max Pocket Detection hardware artifacts on 12-29 trips where 0934_L34 / 1836_L8 / 1852_L1 were tagged as pocket in meta.",
+    "2026-12-31 Batch 2 adds 4 multi-station trips (1058_L1, 1134_L34, 1156_L2, 1213_L8; all offpeak/old/hand, 15 new targets across 4 lines) + 1 single-hop hundred_m probe (1125_L34)."
   ],
   "trips": [
     {
@@ -66,6 +67,81 @@
       "effective_posture": "hand",
       "train_type": "new",
       "notes": "L1 晚高峰9站全段（7地下+2高架，含4个<100s极短区间）；实际为手持息屏（lock=87.8%）；含上海火车站离站13.5s后滞后Wi-Fi缓存双点。"
+    },
+    {
+      "trip_id": "1058_L1",
+      "file": "trip_20261231_1058_ios_L1_modeA_hand.jsonl",
+      "include": true,
+      "role": "commute_trip",
+      "split": "dev",
+      "line": "L1",
+      "start_station": "彭浦新村",
+      "end_station": "上海火车站",
+      "period": "offpeak",
+      "meta_posture": "hand",
+      "effective_posture": "hand",
+      "train_type": "old",
+      "notes": "L1 平峰南行老车型，start=ten_m->hundred_m->best，新版页内打标11 GT精准无误。"
+    },
+    {
+      "trip_id": "1134_L34",
+      "file": "trip_20261231_1134_ios_L34_modeA_hand.jsonl",
+      "include": true,
+      "role": "commute_trip",
+      "split": "dev",
+      "line": "L34",
+      "start_station": "宝山路",
+      "end_station": "中山公园",
+      "period": "offpeak",
+      "meta_posture": "hand",
+      "effective_posture": "hand",
+      "train_type": "old",
+      "notes": "L34 西段全高架7站老车型，start=hundred_m->best->ten_m，13 GT（含1次干净undo）。"
+    },
+    {
+      "trip_id": "1156_L2",
+      "file": "trip_20261231_1156_ios_L2_modeA_hand.jsonl",
+      "include": true,
+      "role": "commute_trip",
+      "split": "dev",
+      "line": "L2",
+      "start_station": "中山公园",
+      "end_station": "人民广场",
+      "period": "offpeak",
+      "meta_posture": "hand",
+      "effective_posture": "hand",
+      "train_type": "old",
+      "notes": "L2 市中心核心全地下5站老车型，start=best->ten_m(gt_3st_depart)，连续4站0地下锚点，跨线泛化强验证。"
+    },
+    {
+      "trip_id": "1213_L8",
+      "file": "trip_20261231_1213_ios_L8_modeA_hand.jsonl",
+      "include": true,
+      "role": "commute_trip",
+      "split": "dev",
+      "line": "L8",
+      "start_station": "人民广场",
+      "end_station": "虹口足球场",
+      "period": "offpeak",
+      "meta_posture": "hand",
+      "effective_posture": "hand",
+      "train_type": "old",
+      "notes": "L8 反向北行全地下5站老车型，start=ten_m->hundred_m(gt_3st_depart)，9 GT 精准。"
+    },
+    {
+      "trip_id": "1125_L34_single_hop",
+      "file": "trip_20261231_1125_ios_L34_modeA_hand.jsonl",
+      "include": false,
+      "role": "single_hop_anchor_probe",
+      "split": "excluded",
+      "line": "L34",
+      "start_station": "上海火车站",
+      "end_station": "宝山路",
+      "period": "offpeak",
+      "meta_posture": "hand",
+      "effective_posture": "hand",
+      "train_type": "old",
+      "notes": "L34 单区间短途（上海火车站→宝山路，0个k>=2节点B目标站），专用于 hundred_m 高架精度档位锚点与老车型IMU频谱对照。"
     },
     {
       "trip_id": "0923_L1_transfer",
