@@ -133,7 +133,7 @@
     "coord_sys": "WGS-84",
     "coord_sys_valid": true,
     "projection_line": "L34",
-    "projection_line_source": "meta_line",
+    "projection_line_source": "explicit_override",
     "total_fixes": 329,
     "accuracy_switches": [
       {
@@ -169,38 +169,38 @@
       },
       "cross_track_m": {
         "count": 321,
-        "min": 1.5175,
-        "p50": 82.9243,
-        "p90": 386.6374,
-        "p95": 429.6641,
-        "max": 445.1706,
-        "mean": 154.6039
+        "min": 0.0393,
+        "p50": 9.584,
+        "p90": 25.3272,
+        "p95": 31.3464,
+        "max": 108.666,
+        "mean": 12.628
       },
       "nearest_station_along_m": {
         "count": 321,
         "min": 0.0,
-        "p50": 210.1694,
-        "p90": 722.2118,
-        "p95": 864.6548,
-        "max": 1000.9113,
-        "mean": 287.7851
+        "p50": 204.1391,
+        "p90": 752.8246,
+        "p95": 885.6104,
+        "max": 1001.2483,
+        "mean": 294.0447
       },
       "nearest_station_2d_m": {
         "count": 321,
-        "min": 6.7139,
-        "p50": 214.713,
+        "min": 0.8582,
+        "p50": 207.9217,
         "p90": 734.0326,
-        "p95": 853.9608,
-        "max": 963.4746,
-        "mean": 310.2637
+        "p95": 859.4803,
+        "max": 966.2638,
+        "mean": 294.3888
       },
-      "usable_anchor_count": 194,
-      "usable_anchor_rate": 0.6044,
-      "station_anchor_hit_count": 133,
-      "station_anchor_hit_rate": 0.4143,
+      "usable_anchor_count": 305,
+      "usable_anchor_rate": 0.9502,
+      "station_anchor_hit_count": 134,
+      "station_anchor_hit_rate": 0.4174,
       "stale_gt_15s_rate": 0.0062,
       "coarse_hacc_gt_150m_rate": 0.0467,
-      "off_track_gt_150m_rate": 0.3614
+      "off_track_gt_150m_rate": 0.0
     },
     "by_accuracy_tier": {
       "best": {
@@ -227,38 +227,38 @@
         },
         "cross_track_m": {
           "count": 205,
-          "min": 1.5175,
-          "p50": 198.3852,
-          "p90": 419.2116,
-          "p95": 438.6909,
-          "max": 445.1706,
-          "mean": 202.5297
+          "min": 0.0393,
+          "p50": 9.8773,
+          "p90": 25.6531,
+          "p95": 31.1172,
+          "max": 108.666,
+          "mean": 13.0178
         },
         "nearest_station_along_m": {
           "count": 205,
-          "min": 0.0,
-          "p50": 349.6366,
-          "p90": 825.4847,
-          "p95": 911.9806,
-          "max": 1000.9113,
-          "mean": 368.3215
+          "min": 1.1679,
+          "p50": 354.822,
+          "p90": 847.1255,
+          "p95": 926.675,
+          "max": 1001.2483,
+          "mean": 378.8654
         },
         "nearest_station_2d_m": {
           "count": 205,
-          "min": 6.7139,
-          "p50": 374.1635,
-          "p90": 819.461,
-          "p95": 897.3815,
-          "max": 963.4746,
-          "mean": 384.0592
+          "min": 3.2329,
+          "p50": 366.1555,
+          "p90": 823.0648,
+          "p95": 897.5825,
+          "max": 966.2638,
+          "mean": 378.6152
         },
-        "usable_anchor_count": 78,
-        "usable_anchor_rate": 0.3805,
-        "station_anchor_hit_count": 56,
-        "station_anchor_hit_rate": 0.2732,
+        "usable_anchor_count": 189,
+        "usable_anchor_rate": 0.922,
+        "station_anchor_hit_count": 57,
+        "station_anchor_hit_rate": 0.278,
         "stale_gt_15s_rate": 0.0098,
         "coarse_hacc_gt_150m_rate": 0.0732,
-        "off_track_gt_150m_rate": 0.5659
+        "off_track_gt_150m_rate": 0.0
       },
       "ten_m": {
         "count": 116,
@@ -284,30 +284,30 @@
         },
         "cross_track_m": {
           "count": 116,
-          "min": 31.3493,
-          "p50": 72.3348,
-          "p90": 87.3405,
-          "p95": 96.2329,
-          "max": 99.4918,
-          "mean": 69.9076
+          "min": 0.0651,
+          "p50": 8.7556,
+          "p90": 24.8825,
+          "p95": 31.8393,
+          "max": 44.4827,
+          "mean": 11.9392
         },
         "nearest_station_along_m": {
           "count": 116,
           "min": 0.0,
-          "p50": 15.3207,
-          "p90": 495.6014,
-          "p95": 574.7568,
-          "max": 654.4782,
-          "mean": 145.4577
+          "p50": 13.608,
+          "p90": 489.632,
+          "p95": 568.1462,
+          "max": 644.9472,
+          "mean": 144.1461
         },
         "nearest_station_2d_m": {
           "count": 116,
-          "min": 56.2011,
-          "p50": 89.0789,
-          "p90": 469.4831,
-          "p95": 540.269,
-          "max": 614.9626,
-          "mean": 179.8492
+          "min": 0.8582,
+          "p50": 34.354,
+          "p90": 468.4997,
+          "p95": 543.3108,
+          "max": 617.0731,
+          "mean": 145.5406
         },
         "usable_anchor_count": 116,
         "usable_anchor_rate": 1.0,
@@ -372,7 +372,7 @@
           ],
           "hit": true,
           "valid_hit_count": 2,
-          "min_along_err_m": 38.0,
+          "min_along_err_m": 32.9,
           "min_hAcc_m": 35.4
         },
         {
@@ -893,7 +893,7 @@
         "duration_s": 14.5,
         "source": "in_app",
         "topo_nominal_s": 30,
-        "topo_max_s": 60,
+        "topo_max_s": 70,
         "over_max_cap": false
       }
     ],

@@ -106,6 +106,24 @@ class IMULikelihoodConfig:
     quiet_streak_for_stop_s: int = 5
     # Outlier Clipping per 1s frame (nats)
     max_frame_ll_span: float = 2.6
+    # Upgrade #5 (M4-A): Purely causal online adaptive idle-floor tracking with neutral deadzone
+    # Tracks per-trip train idle noise (0.8-8 Hz & 12-30 Hz) on strictly calm standstill frames
+    # (low gyro, no steps, low hVec, low 0.8-2 Hz bogie sway) and raises ONLY moving midpoints
+    # above the train's idle floor so old-train HVAC/compressor hum never falsifies AT_STATION
+    # without causing premature docking during smooth cruising.
+    adaptive_idle_enabled: bool = True
+    adaptive_bw_norm_enabled: bool = True
+    adaptive_window_size: int = 120
+    adaptive_warmup_frames: int = 8
+    adaptive_quantile: float = 0.60
+    adaptive_hvec_max_ms2: float = 0.075
+    adaptive_sway_08_2_max_ms2: float = 0.045
+    adaptive_low_cap_ms2: float = 0.170
+    adaptive_high_cap_ms2: float = 0.070
+    adaptive_low_move_mult: float = 1.35
+    adaptive_high_move_mult: float = 1.40
+    adaptive_low_move_max_ms2: float = 0.180
+    adaptive_high_move_max_ms2: float = 0.078
 
 
 @dataclass
@@ -147,19 +165,21 @@ class TriggerConfig:
 
 @dataclass
 class HSMMParams:
-    schema_version: str = "1.1"
-    status: str = "initial_physics_prior_t43"
+    schema_version: str = "1.2"
+    status: str = "initial_physics_prior_m4a"
     description: str = (
-        "Universal physical parameters for 1D HSMM (T4.3). "
-        "Monotonic dual-band IMU likelihoods + platform extent + anti-backpull; "
-        "not tuned to individual stations; ready for M4-A LOTO-CV calibration & freeze."
+        "Universal physical parameters for 1D HSMM (M4-A). "
+        "Monotonic dual-band IMU likelihoods + causal online adaptive idle-floor deadzone + "
+        "Parseval high-band scaling + platform extent + anti-backpull; "
+        "not tuned to individual stations."
     )
-    default_imu_fs_hz: int = 100
+    default_imu_fs_hz: int = 50
     grid: GridConfig = field(default_factory=GridConfig)
     transition: TransitionConfig = field(default_factory=TransitionConfig)
     imu: IMULikelihoodConfig = field(default_factory=IMULikelihoodConfig)
     location: LocationGatingConfig = field(default_factory=LocationGatingConfig)
     trigger: TriggerConfig = field(default_factory=TriggerConfig)
+    calibration_meta: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -172,15 +192,16 @@ class HSMMParams:
         if "high_band_hz" in imu_d:
             imu_d["high_band_hz"] = tuple(imu_d["high_band_hz"])
         return cls(
-            schema_version=str(raw.get("schema_version", "1.1")),
+            schema_version=str(raw.get("schema_version", "1.2")),
             status=str(raw.get("status", "loaded")),
             description=str(raw.get("description", "")),
-            default_imu_fs_hz=int(raw.get("default_imu_fs_hz", 100)),
+            default_imu_fs_hz=int(raw.get("default_imu_fs_hz", 50)),
             grid=GridConfig(**raw.get("grid", {})),
             transition=TransitionConfig(**raw.get("transition", {})),
             imu=IMULikelihoodConfig(**imu_d),
             location=LocationGatingConfig(**raw.get("location", {})),
             trigger=TriggerConfig(**raw.get("trigger", {})),
+            calibration_meta=dict(raw.get("calibration_meta", {})),
         )
 
     def save_json(self, path: Path) -> None:
@@ -632,11 +653,27 @@ class OnlineHSMMFilter:
         self.loc_backpulls_blocked = 0
         self._last_loc_t_s: Optional[float] = None
 
+        # Causal online adaptive idle-floor tracking state (M4-A Upgrade #5)
+        self._calm_low_buf: List[float] = []
+        self._calm_high_buf: List[float] = []
+        self._idle_low_est: float = 0.072
+        self._idle_high_est: Optional[float] = None
+        self._eff_quiet_streak: int = 0
+        self._last_effective_fs_hz: float = float(params.default_imu_fs_hz)
+
         self.initialize_at_departure(0)
+
+    def _reset_online_state(self) -> None:
+        self._last_loc_t_s = None
+        self._calm_low_buf = []
+        self._calm_high_buf = []
+        self._idle_low_est = 0.072
+        self._idle_high_est = None
+        self._eff_quiet_streak = 0
 
     def initialize_at_departure(self, station_idx: int = 0) -> None:
         self.prob = [0.0] * self.n_states
-        self._last_loc_t_s = None
+        self._reset_online_state()
         if station_idx < self.n_segments:
             self.prob[self.seg_state_ids[station_idx][MODE_RUNNING][0]] = 0.90
             self.prob[self.seg_state_ids[station_idx][MODE_CREEPING][0]] = 0.10
@@ -645,8 +682,85 @@ class OnlineHSMMFilter:
 
     def initialize_at_station(self, station_idx: int = 0) -> None:
         self.prob = [0.0] * self.n_states
-        self._last_loc_t_s = None
+        self._reset_online_state()
         self.prob[self.station_state_ids[station_idx][0]] = 1.0
+
+    def _high_band_bw_scale(self, effective_fs_hz: float) -> float:
+        """Parseval RMS scale factor for 12-30 Hz band under anti-aliased 50/100 Hz sampling."""
+        cfg = self.params.imu
+        if not cfg.adaptive_bw_norm_enabled:
+            return 1.0
+        f_lo, f_hi = cfg.high_band_hz
+        ref_bw = max(1.0, f_hi - f_lo)
+        eff_hi = min(f_hi, 0.45 * effective_fs_hz)
+        eff_bw = max(1.0, eff_hi - f_lo)
+        return math.sqrt(eff_bw / ref_bw)
+
+    def _effective_imu_thresholds(self, effective_fs_hz: float) -> Tuple[float, float, float, float]:
+        """Return (eff_low_move_mid, eff_low_quiet_mid, eff_high_move_mid, eff_high_scale)."""
+        cfg = self.params.imu
+        bw_s = self._high_band_bw_scale(effective_fs_hz)
+        base_high_mid = cfg.high_mid_ms2 * bw_s
+        base_high_scale = cfg.high_scale_ms2 * bw_s
+
+        if not cfg.adaptive_idle_enabled:
+            return cfg.low_mid_ms2, cfg.low_mid_ms2, base_high_mid, base_high_scale
+
+        warmup = float(max(1, cfg.adaptive_warmup_frames))
+        conf_low = min(1.0, len(self._calm_low_buf) / warmup)
+        cand_low_move = min(cfg.adaptive_low_move_max_ms2, self._idle_low_est * cfg.adaptive_low_move_mult)
+        eff_low_move = cfg.low_mid_ms2 + conf_low * max(0.0, cand_low_move - cfg.low_mid_ms2)
+        eff_low_quiet = cfg.low_mid_ms2
+
+        if self._idle_high_est is not None:
+            conf_hi = min(1.0, len(self._calm_high_buf) / warmup)
+            cand_high_move = min(cfg.adaptive_high_move_max_ms2 * bw_s, self._idle_high_est * cfg.adaptive_high_move_mult)
+            eff_high_move = base_high_mid + conf_hi * max(0.0, cand_high_move - base_high_mid)
+        else:
+            eff_high_move = base_high_mid
+
+        return eff_low_move, eff_low_quiet, eff_high_move, base_high_scale
+
+    def _update_causal_idle_floor(self, frame: IMUFeatureFrame) -> None:
+        """Strictly causal idle-floor update (invoked AFTER step(t) for t+1 onward)."""
+        cfg = self.params.imu
+        self._last_effective_fs_hz = frame.effective_fs_hz
+        if not cfg.adaptive_idle_enabled:
+            return
+        if (
+            frame.gyro_rms <= cfg.gyro_quiet_thr
+            and not frame.has_step
+            and frame.horiz_vec_1s <= cfg.adaptive_hvec_max_ms2
+            and frame.band_08_2_rms <= cfg.adaptive_sway_08_2_max_ms2
+        ):
+            win = max(8, cfg.adaptive_window_size)
+            q = min(0.95, max(0.05, cfg.adaptive_quantile))
+            self._calm_low_buf.append(min(cfg.adaptive_low_cap_ms2, frame.band_low_rms))
+            if len(self._calm_low_buf) > win:
+                self._calm_low_buf.pop(0)
+            s_low = sorted(self._calm_low_buf)
+            self._idle_low_est = s_low[min(len(s_low) - 1, int(q * len(s_low)))]
+
+            if frame.band_high_rms is not None:
+                bw_s = self._high_band_bw_scale(frame.effective_fs_hz)
+                self._calm_high_buf.append(min(cfg.adaptive_high_cap_ms2 * bw_s, frame.band_high_rms))
+                if len(self._calm_high_buf) > win:
+                    self._calm_high_buf.pop(0)
+                s_hi = sorted(self._calm_high_buf)
+                self._idle_high_est = s_hi[min(len(s_hi) - 1, int(q * len(s_hi)))]
+
+    def adaptive_idle_summary(self) -> Dict[str, Any]:
+        eff_low_move, eff_low_quiet, eff_high_move, _ = self._effective_imu_thresholds(self._last_effective_fs_hz)
+        return {
+            "enabled": self.params.imu.adaptive_idle_enabled,
+            "calm_obs_low": len(self._calm_low_buf),
+            "calm_obs_high": len(self._calm_high_buf),
+            "idle_low_est_ms2": round(self._idle_low_est, 4),
+            "idle_high_est_ms2": round(self._idle_high_est, 4) if self._idle_high_est is not None else None,
+            "eff_low_move_mid_ms2": round(eff_low_move, 4),
+            "eff_low_quiet_mid_ms2": round(eff_low_quiet, 4),
+            "eff_high_move_mid_ms2": round(eff_high_move, 4),
+        }
 
     def expected_chainage_m(self) -> float:
         return sum(p * ch for p, ch in zip(self.prob, self.state_chainage_m))
@@ -669,6 +783,16 @@ class OnlineHSMMFilter:
                silence, penalize TUNNEL_STOPPED so probability flows via CREEPING/RUNNING instead of freezing.
         """
         cfg = self.params.imu
+        eff_low_move, eff_low_quiet, eff_high_move, eff_high_scale = self._effective_imu_thresholds(frame.effective_fs_hz)
+
+        # Causal standstill quiet streak using adaptive moving threshold to avoid false reset on old-train HVAC hum
+        if frame.band_low_rms <= eff_low_quiet and frame.horiz_vec_1s <= cfg.coasting_hvec_thr:
+            self._eff_quiet_streak += 1
+        elif frame.gyro_rms <= cfg.gyro_quiet_thr and (frame.band_low_rms > eff_low_move + 0.03 or frame.horiz_vec_1s > 0.20):
+            self._eff_quiet_streak = 0
+        else:
+            self._eff_quiet_streak = max(0, self._eff_quiet_streak - 1)
+
         g = frame.gyro_rms
         step_mult = cfg.step_weight_mult if frame.has_step else 1.0
 
@@ -677,13 +801,12 @@ class OnlineHSMMFilter:
         w_high = math.exp(-((g / cfg.gyro_scale_high) ** 2)) * step_mult
         w_hvec = math.exp(-((g / cfg.gyro_scale_hvec) ** 2)) * step_mult
 
-        # Monotonic feature scores
-        low_score = math.tanh((frame.band_low_rms - cfg.low_mid_ms2) / max(1e-6, cfg.low_scale_ms2))
-        low_move = max(0.0, low_score)
-        low_quiet = max(0.0, -low_score)
+        # Monotonic feature scores with adaptive neutral deadzone [eff_low_quiet, eff_low_move]
+        low_move = max(0.0, math.tanh((frame.band_low_rms - eff_low_move) / max(1e-6, cfg.low_scale_ms2)))
+        low_quiet = max(0.0, math.tanh((eff_low_quiet - frame.band_low_rms) / max(1e-6, cfg.low_scale_ms2)))
 
         if frame.band_high_rms is not None:
-            high_move = max(0.0, math.tanh((frame.band_high_rms - cfg.high_mid_ms2) / max(1e-6, cfg.high_scale_ms2)))
+            high_move = max(0.0, math.tanh((frame.band_high_rms - eff_high_move) / max(1e-6, eff_high_scale)))
         else:
             high_move = 0.0
 
@@ -724,7 +847,7 @@ class OnlineHSMMFilter:
         # b) Require recent braking deceleration or sustained complete silence before freezing TUNNEL_STOPPED
         has_brake_or_silence = (
             frame.recent_brake_hvec >= cfg.brake_hvec_thr
-            or frame.quiet_streak_s >= cfg.quiet_streak_for_stop_s
+            or self._eff_quiet_streak >= cfg.quiet_streak_for_stop_s
         )
         if not has_brake_or_silence:
             ll_tunnel_stop -= cfg.no_brake_stop_penalty
@@ -753,9 +876,10 @@ class OnlineHSMMFilter:
         dt = self.params.grid.dt_s
         dwell_adv = min(1.0, dt / self.dwell_bin_s)
 
-        # Launch boost requires BOTH clean horizontal acceleration AND active vibration
-        has_vib = (frame.band_low_rms >= self.params.imu.low_mid_ms2) or (
-            frame.band_high_rms is not None and frame.band_high_rms >= self.params.imu.high_mid_ms2
+        # Launch boost requires BOTH clean horizontal acceleration AND active vibration above adaptive idle floor
+        eff_low_move, _, eff_high_move, _ = self._effective_imu_thresholds(frame.effective_fs_hz)
+        has_vib = (frame.band_low_rms >= eff_low_move) or (
+            frame.band_high_rms is not None and frame.band_high_rms >= eff_high_move
         )
         clean_launch = (
             frame.gyro_rms <= 0.32
@@ -775,7 +899,7 @@ class OnlineHSMMFilter:
 
         stop_ready = (
             frame.recent_brake_hvec >= self.params.imu.brake_hvec_thr
-            or frame.quiet_streak_s >= self.params.imu.quiet_streak_for_stop_s
+            or self._eff_quiet_streak >= self.params.imu.quiet_streak_for_stop_s
         )
         p_c2s = tr.p_creep_to_stop * (1.8 if stop_ready else 0.45)
         p_r2s = tr.p_run_to_stop_direct * (1.6 if stop_ready else 0.35)
@@ -990,6 +1114,9 @@ class OnlineHSMMFilter:
             if pt > 1e-18:
                 self.prob = [p / pt for p in pred]
 
+        # Strictly causal idle-floor update AFTER belief update at time t (affects t+1 onward only)
+        self._update_causal_idle_floor(frame)
+
     def target_probabilities(self, target_station_idx: int) -> Tuple[float, float]:
         """Return (p_node_b, tail_risk) for downstream target station index k >= 1."""
         p_node_b = 0.0
@@ -1165,6 +1292,7 @@ def run_hsmm_replay(
     params: HSMMParams,
     use_location: bool = True,
     target_indices: Optional[List[int]] = None,
+    record_trace: bool = False,
 ) -> Tuple[List[TargetTriggerResult], Dict[str, Any]]:
     if target_indices is None:
         target_indices = list(range(2, len(route.stations)))
@@ -1181,6 +1309,7 @@ def run_hsmm_replay(
 
     dt = params.grid.dt_s
     high_interf_frames = 0
+    trace: List[Dict[str, Any]] = []
     for frame in active_frames:
         if frame.interference_high:
             high_interf_frames += 1
@@ -1195,9 +1324,27 @@ def run_hsmm_replay(
 
         filt.step(frame, loc_fix=matched_fix)
 
+        target_probs: Dict[int, Tuple[float, float]] = {}
         for k, trk in trackers.items():
             p_b, tail = filt.target_probabilities(k)
             trk.update(frame.t_s, p_b, tail)
+            if record_trace:
+                target_probs[k] = (p_b, tail)
+        if record_trace:
+            mp = filt.mode_probabilities()
+            trace.append(
+                {
+                    "t_s": round(frame.t_s, 3),
+                    "expected_chainage_m": round(filt.expected_chainage_m(), 2),
+                    "p_at_station": round(mp["AT_STATION"], 5),
+                    "p_running": round(mp["RUNNING"], 5),
+                    "p_creeping": round(mp["CREEPING"], 5),
+                    "p_tunnel_stopped": round(mp["TUNNEL_STOPPED"], 5),
+                    "targets": {
+                        str(k): [round(v[0], 5), round(v[1], 5)] for k, v in target_probs.items()
+                    },
+                }
+            )
 
     results: List[TargetTriggerResult] = []
     for k in target_indices:
@@ -1214,12 +1361,15 @@ def run_hsmm_replay(
             )
         )
 
-    diag = {
+    diag: Dict[str, Any] = {
         "frames_processed": len(active_frames),
         "high_interference_ratio": round(high_interf_frames / len(active_frames), 4) if active_frames else 0.0,
         "loc_updates_applied": filt.loc_updates_applied,
         "loc_backpulls_blocked": filt.loc_backpulls_blocked,
+        "adaptive_idle": filt.adaptive_idle_summary(),
     }
+    if record_trace:
+        diag["trace"] = trace
     return results, diag
 
 

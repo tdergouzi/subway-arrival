@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.1",
-  "status": "initial_physics_prior_t43",
-  "description": "Universal physical parameters for 1D HSMM (T4.3). Monotonic dual-band IMU likelihoods + platform extent + anti-backpull; not tuned to individual stations; ready for M4-A LOTO-CV calibration & freeze.",
-  "default_imu_fs_hz": 100,
+  "schema_version": "1.2",
+  "status": "frozen_m4a_v1",
+  "description": "M4-A frozen universal physical parameters for 1D HSMM (8-fold LOTO-CV calibrated on 8 dev trips / 31 targets across L1/L2/L34/L8, new+old trains, hand+pocket). Includes causal online adaptive idle-floor deadzone + Parseval high-band scaling; locked for M3-B holdout blind test & Phase 1 Swift port.",
+  "default_imu_fs_hz": 50,
   "grid": {
     "dt_s": 1.0,
     "progress_bins": 30,
@@ -59,7 +59,20 @@
     "coasting_hvec_thr": 0.11,
     "coasting_stop_penalty": 1.25,
     "quiet_streak_for_stop_s": 5,
-    "max_frame_ll_span": 2.6
+    "max_frame_ll_span": 2.6,
+    "adaptive_idle_enabled": true,
+    "adaptive_bw_norm_enabled": true,
+    "adaptive_window_size": 120,
+    "adaptive_warmup_frames": 8,
+    "adaptive_quantile": 0.6,
+    "adaptive_hvec_max_ms2": 0.075,
+    "adaptive_sway_08_2_max_ms2": 0.045,
+    "adaptive_low_cap_ms2": 0.17,
+    "adaptive_high_cap_ms2": 0.07,
+    "adaptive_low_move_mult": 1.35,
+    "adaptive_high_move_mult": 1.4,
+    "adaptive_low_move_max_ms2": 0.18,
+    "adaptive_high_move_max_ms2": 0.078
   },
   "location": {
     "transition_exclude_s": 10.0,
@@ -83,9 +96,47 @@
   },
   "trigger": {
     "strong_threshold": 0.75,
-    "light_threshold": 0.25,
-    "light_sustain_s": 6,
+    "light_threshold": 0.3,
+    "light_sustain_s": 12,
     "light_escalation_s": 18.0,
     "warn_eta_s": 55.0
+  },
+  "calibration_meta": {
+    "frozen_at": "2026-12-31",
+    "topology_schema_version": "1.3",
+    "dev_trips_count": 8,
+    "dev_targets_count": 31,
+    "loto_folds": 8,
+    "locked_sensor_strategy": {
+      "production_imu_hz": 50,
+      "imu_rationale": "50 Hz preserves 12-24 Hz hand-sway-immune wheel-rail band (matching 100 Hz Node B hit rate and beating 25 Hz by +6.5pp) at 50% IMU/FFT CPU overhead.",
+      "ios_desired_accuracy_modeB_primary": "kCLLocationAccuracyNearestTenMeters",
+      "ios_desired_accuracy_eliminated": "kCLLocationAccuracyHundredMeters",
+      "location_rationale": "9-trip v1.2 audit: ten_m achieves 76.6% usable rate (equal to best), 100% (5/5) elevated/ground stop hit, and reliable major underground hub hits; hundred_m drops to 20.0% elevated & 11.8% overall."
+    },
+    "loto_oof_metrics_primary_rate": {
+      "n_targets": 31,
+      "miss_count": 0,
+      "miss_rate": 0.0,
+      "node_b_hit_count": 17,
+      "node_b_hit_rate": 0.5484,
+      "delay_p50_s": -0.3,
+      "delay_p95_s": 17.8,
+      "abs_delay_p50_s": 6.7,
+      "abs_delay_p95_s": 31.6,
+      "t_lead_pass_count": 31,
+      "t_lead_pass_rate": 1.0,
+      "t_lead_reg_pass": "25/25",
+      "t_lead_short_pass": "6/6",
+      "t_lead_min_s": 79.4,
+      "t_lead_p50_s": 115.7,
+      "light_triggered_count": 10,
+      "escalated_count": 2,
+      "escalated_rate": 0.0645,
+      "early_2stop_light_count": 0,
+      "early_2stop_light_rate": 0.0,
+      "mean_high_interf_ratio": null
+    },
+    "loto_fold_consensus_votes": "2/8"
   }
 }

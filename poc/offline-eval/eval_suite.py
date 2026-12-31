@@ -66,6 +66,7 @@ class LoadedTrip:
         self.line_id: str = topo.resolve_line_id(spec["line"]) or spec["line"]
         self.period: str = spec.get("period", "peak")
         self.posture: str = spec.get("effective_posture", spec.get("meta_posture", "unknown"))
+        self.train_type: str = spec.get("train_type", "unknown")
         self.split: str = spec.get("split", "dev")
 
         by_type, bad_lines = parse_jsonl_events(log_path)
@@ -439,18 +440,19 @@ def render_markdown_report(summary: Dict[str, Any]) -> str:
     )
     lines.append("")
 
-    # Section 1: 100 / 50 / 25 Hz Downsampling Ablation by Posture
-    lines.append("## 1. `100 / 50 / 25 Hz` 分姿态降采样消融 + 基线总览")
+    # Section 1: 100 / 50 / 25 Hz Downsampling Ablation by Posture & Train Type
+    lines.append("## 1. `100 / 50 / 25 Hz` 分姿态与分车型降采样消融 + 基线总览")
     lines.append("")
     lines.append(
-        "| 引擎 / 采样率 | 姿态分组 | 目标站数 | 漏报率（仅强提醒） | 节点 B `[-5,+15s]` 命中 | 延迟 P50 / P95 | `T_lead` 达标率（常规≥60 / 极短≥45） | 最小 `T_lead` | 仅轻提醒升级占比 | 提前≥2站轻提醒泛滥 |"
+        "| 引擎 / 采样率 | 分组维度 | 目标站数 | 漏报率（仅强提醒） | 节点 B `[-5,+15s]` 命中 | 延迟 P50 / P95 | `T_lead` 达标率（常规≥60 / 极短≥45） | 最小 `T_lead` | 仅轻提醒升级占比 | 提前≥2站轻提醒泛滥 |"
     )
     lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
 
     for entry in summary["ablation_table"]:
         k = entry["kpi"]
+        group_tag = entry.get("group", entry.get("posture", "overall"))
         lines.append(
-            f"| {entry['label']} | `{entry['posture']}` | {k['n_targets']} | "
+            f"| {entry['label']} | `{group_tag}` | {k['n_targets']} | "
             f"**{_fmt_pct(k['miss_rate'])}** ({k['miss_count']}/{k['n_targets']}) | "
             f"{_fmt_pct(k['node_b_hit_rate'])} ({k['node_b_hit_count']}/{k['n_targets']}) | "
             f"{_fmt_signed(k['delay_p50_s'])} / {_fmt_signed(k['delay_p95_s'])} | "
@@ -461,11 +463,12 @@ def render_markdown_report(summary: Dict[str, Any]) -> str:
         )
     lines.append("")
 
-    # Section 2: Per-Target-Station Detail (100 Hz Fusion vs Pure IMU vs Timetable)
-    lines.append("## 2. 逐目标站明细对比（`100 Hz`：纯时刻表 vs 1D HSMM 融合 vs 纯 IMU 盲跑）")
+    # Section 2: Per-Target-Station Detail (Primary Rate Fusion vs Pure IMU vs Timetable)
+    primary_rate = summary["rates"][0] if summary.get("rates") else 50
+    lines.append(f"## 2. 逐目标站明细对比（`{primary_rate} Hz`：纯时刻表 vs 1D HSMM 融合 vs 纯 IMU 盲跑）")
     lines.append("")
     lines.append(
-        "| 行程（实际姿态） | 目标站 | 区间类型 | 纯时刻表 Δ / `T_lead` | 1D HSMM 融合 Δ / `T_lead`（模式） | 1D HSMM 纯 IMU Δ / `T_lead` | 节点 B / `T_lead` |"
+        "| 行程（姿态 / 车型） | 目标站 | 区间类型 | 纯时刻表 Δ / `T_lead` | 1D HSMM 融合 Δ / `T_lead`（模式） | 1D HSMM 纯 IMU Δ / `T_lead` | 节点 B / `T_lead` |"
     )
     lines.append("| :--- | :--- | :---: | :---: | :---: | :---: | :---: |")
 
@@ -483,25 +486,34 @@ def render_markdown_report(summary: Dict[str, Any]) -> str:
         fu_str = f"**{_fmt_signed(fu['node_b_delay_s'])}** / {_fmt_num(fu['t_lead_s'])} ({mode_short})"
         im_str = f"{_fmt_signed(im['node_b_delay_s'])} / {_fmt_num(im['t_lead_s'])}"
         verdict = f"{'✅' if fu['node_b_hit'] else '⚠️'} / {'✅' if fu['t_lead_pass'] else '❌'}"
+        ttype = row.get("train_type", "?")
         lines.append(
-            f"| `{row['trip_id']}` (`{row['posture']}`) | {row['target_station']} | {seg_tag} | "
+            f"| `{row['trip_id']}` (`{row['posture']}/{ttype}`) | {row['target_station']} | {seg_tag} | "
             f"{tt_str} | {fu_str} | {im_str} | {verdict} |"
         )
     lines.append("")
 
-    # Section 3: Location Gating & Anti-Backpull Audit
-    lines.append("## 3. 定位门控与防倒拉审计（`100 Hz` 融合运行统计）")
+    # Section 3: Location Gating, Anti-Backpull & Adaptive Idle-Floor Audit
+    lines.append(f"## 3. 定位门控、防倒拉与在线自适应底噪审计（`{primary_rate} Hz` 融合运行统计）")
     lines.append("")
-    lines.append("| 行程 | 原始定位点 | 切档10s剔除 | 陈旧>15s | 粗精度 | 偏轨 | 同秒去重 | 入模有效点 | 实际融合 | 防倒拉拦截 | 高干扰帧占比 |")
-    lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    lines.append("| 行程（车型） | 原始定位 | 切档剔除 | 陈旧>15s | 粗精度 | 偏轨 | 去重 | 入模 | 实际融合 | 防倒拉 | 高干扰帧 | 怠速样本 | `eff_low/high_mid` |")
+    lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
     for d in summary["trip_diagnostics_100hz"]:
         ls = d["loc_preprocess"]
         hd = d["hsmm_diag"]
+        ad = hd.get("adaptive_idle", {})
+        ad_str = (
+            f"{ad.get('eff_low_move_mid_ms2', 0):.3f}/{ad.get('eff_high_move_mid_ms2', 0):.3f}"
+            if ad
+            else "N/A"
+        )
+        obs_cnt = ad.get("calm_obs_low", 0) if ad else 0
+        ttype = d.get("train_type", "?")
         lines.append(
-            f"| `{d['trip_id']}` | {ls['total']} | {ls['dropped_transition']} | {ls['dropped_stale']} | "
+            f"| `{d['trip_id']}` (`{ttype}`) | {ls['total']} | {ls['dropped_transition']} | {ls['dropped_stale']} | "
             f"{ls['dropped_coarse']} | {ls['dropped_cross_track']} | {ls['dropped_dedup']} | "
             f"{ls['accepted']} | {hd['loc_updates_applied']} | **{hd['loc_backpulls_blocked']}** | "
-            f"{_fmt_pct(hd['high_interference_ratio'])} |"
+            f"{_fmt_pct(hd['high_interference_ratio'])} | {obs_cnt} | `{ad_str}` |"
         )
     lines.append("")
 
@@ -573,16 +585,51 @@ def run_evaluation_suite(
     per_target_100hz: List[Dict[str, Any]] = []
     trip_diagnostics_100hz: List[Dict[str, Any]] = []
 
-    # Add Pure Timetable Baseline rows (overall / pocket / hand)
+    # Add Pure Timetable Baseline rows (overall / posture / train_type)
+    trip_train_type = {t.trip_id: t.train_type for t in included_trips}
     postures_present = sorted(set(t.posture for t in included_trips))
-    for p_group in ["overall"] + postures_present:
-        sub = tt_rows_all if p_group == "overall" else [x for x in tt_rows_all if x[1] == p_group]
-        ablation_table.append({"label": "纯时刻表基线", "posture": p_group, "kpi": aggregate_kpis(sub)})
+    train_types_present = [tt for tt in ("new", "old") if any(t.train_type == tt for t in included_trips)]
+
+    def emit_group_rows(
+        label: str,
+        rows_list: List[Tuple[str, str, TargetTriggerResult]],
+        interf_map: Optional[Dict[str, List[float]]] = None,
+    ) -> None:
+        ablation_table.append(
+            {
+                "label": label,
+                "posture": "overall",
+                "group": "overall",
+                "kpi": aggregate_kpis(rows_list, interf_map.get("overall") if interf_map else None),
+            }
+        )
+        for p_group in postures_present:
+            sub = [x for x in rows_list if x[1] == p_group]
+            ablation_table.append(
+                {
+                    "label": label,
+                    "posture": p_group,
+                    "group": f"posture:{p_group}",
+                    "kpi": aggregate_kpis(sub, interf_map.get(f"posture:{p_group}") if interf_map else None),
+                }
+            )
+        for tt in train_types_present:
+            sub = [x for x in rows_list if trip_train_type.get(x[0]) == tt]
+            ablation_table.append(
+                {
+                    "label": label,
+                    "posture": f"train:{tt}",
+                    "group": f"train:{tt}",
+                    "kpi": aggregate_kpis(sub, interf_map.get(f"train:{tt}") if interf_map else None),
+                }
+            )
+
+    emit_group_rows("纯时刻表基线", tt_rows_all)
 
     for rate in rates:
         fusion_rows: List[Tuple[str, str, TargetTriggerResult]] = []
         imu_rows: List[Tuple[str, str, TargetTriggerResult]] = []
-        interf_by_posture: Dict[str, List[float]] = defaultdict(list)
+        interf_by_group: Dict[str, List[float]] = defaultdict(list)
 
         for trip in included_trips:
             frames = trip.get_imu_frames(params, rate)
@@ -611,8 +658,9 @@ def run_evaluation_suite(
                 target_indices=trip.target_indices,
             )
 
-            interf_by_posture["overall"].append(diag_fu["high_interference_ratio"])
-            interf_by_posture[trip.posture].append(diag_fu["high_interference_ratio"])
+            interf_by_group["overall"].append(diag_fu["high_interference_ratio"])
+            interf_by_group[f"posture:{trip.posture}"].append(diag_fu["high_interference_ratio"])
+            interf_by_group[f"train:{trip.train_type}"].append(diag_fu["high_interference_ratio"])
 
             for r in res_fu:
                 fusion_rows.append((trip.trip_id, trip.posture, r))
@@ -624,6 +672,7 @@ def run_evaluation_suite(
                     {
                         "trip_id": trip.trip_id,
                         "posture": trip.posture,
+                        "train_type": trip.train_type,
                         "loc_preprocess": loc_stats,
                         "hsmm_diag": diag_fu,
                     }
@@ -634,6 +683,7 @@ def run_evaluation_suite(
                         {
                             "trip_id": trip.trip_id,
                             "posture": trip.posture,
+                            "train_type": trip.train_type,
                             "target_station": rf.target_station,
                             "is_short_segment": rf.is_short_segment,
                             "timetable": asdict(tt_by_trip[trip.trip_id][rf.target_idx]),
@@ -642,25 +692,9 @@ def run_evaluation_suite(
                         }
                     )
 
-        for p_group in ["overall"] + postures_present:
-            sub = fusion_rows if p_group == "overall" else [x for x in fusion_rows if x[1] == p_group]
-            ablation_table.append(
-                {
-                    "label": f"1D HSMM 融合 ({rate} Hz)",
-                    "posture": p_group,
-                    "kpi": aggregate_kpis(sub, interf_by_posture.get(p_group)),
-                }
-            )
+        emit_group_rows(f"1D HSMM 融合 ({rate} Hz)", fusion_rows, interf_by_group)
         if rate == rates[0]:
-            for p_group in ["overall"] + postures_present:
-                sub = imu_rows if p_group == "overall" else [x for x in imu_rows if x[1] == p_group]
-                ablation_table.append(
-                    {
-                        "label": f"1D HSMM 纯IMU盲跑 ({rate} Hz)",
-                        "posture": p_group,
-                        "kpi": aggregate_kpis(sub, interf_by_posture.get(p_group)),
-                    }
-                )
+            emit_group_rows(f"1D HSMM 纯IMU盲跑 ({rate} Hz)", imu_rows, interf_by_group)
 
     # 3) 90s Underground Tunnel-Stop + Shake Regression Stress Tests
     stress_reports: List[Dict[str, Any]] = []
