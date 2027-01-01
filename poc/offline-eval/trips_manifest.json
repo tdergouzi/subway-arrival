@@ -3,9 +3,10 @@
   "updated_at": "2026-12-31",
   "raw_dir": "../data/raw",
   "notes": [
-    "Declarative manifest for Phase 0 offline evaluation (dev / holdout split, posture overrides, and exclusion of preflight/transfer/single-hop logs).",
+    "Declarative manifest for Phase 0 offline evaluation (dev / holdout split, posture overrides, and exclusion of preflight/transfer/single-hop/modeB logs).",
     "effective_posture corrects iPhone 15 Pro Max Pocket Detection hardware artifacts on 12-29 trips where 0934_L34 / 1836_L8 / 1852_L1 were tagged as pocket in meta.",
-    "2026-12-31 Batch 2 adds 4 multi-station trips (1058_L1, 1134_L34, 1156_L2, 1213_L8; all offpeak/old/hand, 15 new targets across 4 lines) + 1 single-hop hundred_m probe (1125_L34)."
+    "2026-12-31 Batch 2 adds 4 multi-station trips (1058_L1, 1134_L34, 1156_L2, 1213_L8; all offpeak/old/hand, 15 new targets across 4 lines) + 1 single-hop hundred_m probe (1125_L34).",
+    "2026-12-31 post-freeze (after commit 44128de) adds Mode B1x2 (110.2 min dark), Mode B2x2 (56.6 min video), and first 3 M3-B holdout evening-peak pocket trips (1231_1803_L8, 1231_1818_L1, 1231_1852_L1; 9 downstream targets)."
   ],
   "trips": [
     {
@@ -127,6 +128,87 @@
       "effective_posture": "hand",
       "train_type": "old",
       "notes": "L8 反向北行全地下5站老车型，start=ten_m->hundred_m(gt_3st_depart)，9 GT 精准。"
+    },
+    {
+      "trip_id": "1231_1803_L8",
+      "file": "trip_20261231_1803_ios_L8_modeA_pocket.jsonl",
+      "include": true,
+      "role": "commute_trip",
+      "split": "holdout",
+      "line": "L8",
+      "start_station": "虹口足球场",
+      "end_station": "人民广场",
+      "period": "peak",
+      "meta_posture": "pocket",
+      "effective_posture": "pocket",
+      "train_type": "old",
+      "notes": "M3-B 独立盲测（冻结后采数，meta.dataset 遗留 dev 已覆写为 holdout）；L8 晚高峰老车型全地下5站真裤兜（锁屏 74.6%），9 GT 精准无误。"
+    },
+    {
+      "trip_id": "1231_1818_L1",
+      "file": "trip_20261231_1818_ios_L1_modeA_pocket.jsonl",
+      "include": true,
+      "role": "commute_trip",
+      "split": "holdout",
+      "line": "L1",
+      "start_station": "人民广场",
+      "end_station": "汉中路",
+      "period": "peak",
+      "meta_posture": "pocket",
+      "effective_posture": "pocket",
+      "train_type": "old",
+      "notes": "M3-B 独立盲测（冻结后采数）；L1 晚高峰老车型全地下3站（含2个<100s极短区间，1个节点B目标站汉中路），锁屏 46.0%，5 GT 完整。"
+    },
+    {
+      "trip_id": "1231_1852_L1",
+      "file": "trip_20261231_1852_ios_L1_modeA_pocket.jsonl",
+      "include": true,
+      "role": "commute_trip",
+      "split": "holdout",
+      "line": "L1",
+      "start_station": "汉中路",
+      "end_station": "彭浦新村",
+      "period": "peak",
+      "meta_posture": "pocket",
+      "effective_posture": "pocket",
+      "train_type": "old",
+      "notes": "M3-B 独立盲测（冻结后采数）；L1 跨年夜大客流晚高峰老车型7站真裤兜（行车置兜内、到站掏出解锁打标，锁屏 29.9%，5地下+2高架，含2个<100s极短区间与真实+26~35s晚高峰延误），13 GT 精准。"
+    },
+    {
+      "trip_id": "1231_1505_B1_dark",
+      "file": "trip_20261231_1505_ios_L8_modeB_dark_hand.jsonl",
+      "include": false,
+      "role": "modeB_dark_power",
+      "split": "modeB",
+      "line": "L8",
+      "notes": "模式 B1 黑屏长跑压测 #1（50 Hz + NearestTenMeters，57.18 min，锁屏 99.4%，hb max 1036ms 0断流，AlarmKit 138/138，电量 60%->55%）。"
+    },
+    {
+      "trip_id": "1231_1603_B1_dark",
+      "file": "trip_20261231_1603_ios_L8_modeB_dark_hand.jsonl",
+      "include": false,
+      "role": "modeB_dark_power",
+      "split": "modeB",
+      "line": "L8",
+      "notes": "模式 B1 黑屏长跑压测 #2（50 Hz + NearestTenMeters，52.97 min，锁屏 99.4%，hb max 1051ms 0断流，AlarmKit 128/128，电量 55%->55%）。"
+    },
+    {
+      "trip_id": "1231_1710_B2_video",
+      "file": "trip_20261231_1710_ios_L8_modeB_video_hand.jsonl",
+      "include": false,
+      "role": "modeB_video_retention",
+      "split": "modeB",
+      "line": "L8",
+      "notes": "模式 B2 边刷短视频抗杀压测 #1（50 Hz + NearestTenMeters，31.72 min，0 Jetsam被杀，hb max 1746ms 0断流，AlarmKit 77/77，电量 60%->55%）。"
+    },
+    {
+      "trip_id": "1231_1827_B2_video",
+      "file": "trip_20261231_1827_ios_L1_modeB_video_pocket.jsonl",
+      "include": false,
+      "role": "modeB_video_retention",
+      "split": "modeB",
+      "line": "L1",
+      "notes": "模式 B2 边刷短视频抗杀压测 #2（50 Hz + NearestTenMeters，24.86 min，0 Jetsam被杀，hb max 1713ms 0断流，AlarmKit 60/60，电量 45%->40%）。"
     },
     {
       "trip_id": "1125_L34_single_hop",

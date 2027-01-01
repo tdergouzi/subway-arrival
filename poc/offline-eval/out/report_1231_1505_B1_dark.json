@@ -1,0 +1,372 @@
+{
+  "schema_version": "1.0",
+  "log_file": "poc/data/raw/trip_20261231_1505_ios_L8_modeB_dark_hand.jsonl",
+  "gt_external_file": null,
+  "meta": {
+    "monotonic_ns": 508634405987208,
+    "epoch_ms": 1798700703602,
+    "carrier": "ChinaUnicom",
+    "dataset": "dev",
+    "coord_sys": "WGS-84",
+    "accuracyPolicy": "ten_m",
+    "schemaVersion": "1.0",
+    "batteryPct": 60,
+    "phase": "start",
+    "notes": "",
+    "period": "offpeak",
+    "trainType": "old",
+    "imuTargetHz": 50,
+    "tripId": "trip_20261231_1505_ios_L8_modeB_dark_hand",
+    "accuracyStartTier": "ten_m",
+    "deadmanMode": "alarmkit_rolling",
+    "line": "L8",
+    "type": "meta",
+    "direction": "人民广场→虹口足球场",
+    "platform": "ios",
+    "deviceModel": "iPhone16,2",
+    "ntpSyncNote": "auto_network",
+    "isCharging": false,
+    "hasBarometer": true,
+    "posture": "hand",
+    "role": "collector",
+    "mode": "modeB_dark",
+    "osVersion": "iOS 27.3"
+  },
+  "health": {
+    "duration_s": 3430.51,
+    "bad_json_lines": 0,
+    "event_counts": {
+      "baro": 3228,
+      "hb": 3430,
+      "imu": 171025,
+      "loc": 875,
+      "meta": 2,
+      "motion": 188,
+      "sys": 151
+    },
+    "imu": {
+      "target_hz": 50,
+      "actual_hz": 49.85,
+      "sample_count": 171025,
+      "sensor_dt_ms": {
+        "count": 171024,
+        "min": 19.43,
+        "p50": 20.058,
+        "p90": 20.059,
+        "p95": 20.059,
+        "max": 37.611,
+        "mean": 20.0584
+      },
+      "drop_threshold_ms": 36.0,
+      "drop_count": 1,
+      "hb_imu_window_min": 48,
+      "hb_imu_window_med": 50.0,
+      "hb_imu_window_max": 52
+    },
+    "heartbeat": {
+      "count": 3430,
+      "max_gap_ms": 1036.0,
+      "p95_gap_ms": 1001.0,
+      "gaps_over_2000ms": 0,
+      "gaps_over_30000ms": 0,
+      "screen_locked_ratio": 0.9936,
+      "p1_pass_max_gap_le_2000ms": true
+    },
+    "deadman": {
+      "mode_counts": {
+        "alarmkit_rolling": 138
+      },
+      "ok_count": 138,
+      "fail_count": 0,
+      "fail_messages": []
+    },
+    "battery": {
+      "start_pct": 60,
+      "end_pct": 55,
+      "delta_pct": -5.0,
+      "est_drain_pct_per_hr": 5.25,
+      "is_charging_start": false,
+      "note": "iOS UIDevice.batteryLevel has 5% step granularity; short trips may show 0% or 5% step jump."
+    },
+    "system": {
+      "thermal_states": {
+        "nominal": 1
+      },
+      "low_power_mode_seen": false,
+      "network_transitions": [
+        "wifi",
+        "wifi",
+        "wifi"
+      ],
+      "loc_error_count": 0,
+      "loc_errors_top": {},
+      "watchdog_gaps": []
+    },
+    "baro": {
+      "count": 3228,
+      "rate_hz": 0.94,
+      "pressure_min_kPa": 101.6504,
+      "pressure_max_kPa": 101.7471,
+      "relAlt_min_m": -7.44,
+      "relAlt_max_m": 0.58
+    },
+    "motion": {
+      "count": 188,
+      "activities": {
+        "unknown": 48,
+        "stationary": 140
+      },
+      "step_total": 0
+    }
+  },
+  "location": {
+    "coord_sys": "WGS-84",
+    "coord_sys_valid": true,
+    "projection_line": "L8",
+    "projection_line_source": "meta_line",
+    "total_fixes": 875,
+    "accuracy_switches": [],
+    "transition_exclude_s": 10.0,
+    "excluded_transition_fixes": 0,
+    "overall_effective": {
+      "count": 875,
+      "effective_duration_s": 3430.5,
+      "rate_per_min": 15.3,
+      "hAcc_m": {
+        "count": 875,
+        "min": 2.2913,
+        "p50": 2.8085,
+        "p90": 5.5959,
+        "p95": 6.6247,
+        "max": 7.8924,
+        "mean": 3.4334
+      },
+      "lag_ms": {
+        "count": 875,
+        "min": 4.0,
+        "p50": 11.0,
+        "p90": 15.0,
+        "p95": 26.0,
+        "max": 24523.0,
+        "mean": 45.0366
+      },
+      "cross_track_m": {
+        "count": 875,
+        "min": 377.594,
+        "p50": 377.6005,
+        "p90": 377.6016,
+        "p95": 377.6018,
+        "max": 377.6018,
+        "mean": 377.5997
+      },
+      "nearest_station_along_m": {
+        "count": 875,
+        "min": 496.2416,
+        "p50": 496.2535,
+        "p90": 496.2557,
+        "p95": 496.2564,
+        "max": 496.2567,
+        "mean": 496.2527
+      },
+      "nearest_station_2d_m": {
+        "count": 875,
+        "min": 592.7926,
+        "p50": 592.8055,
+        "p90": 592.8064,
+        "p95": 592.8065,
+        "max": 592.8066,
+        "mean": 592.804
+      },
+      "usable_anchor_count": 0,
+      "usable_anchor_rate": 0.0,
+      "station_anchor_hit_count": 0,
+      "station_anchor_hit_rate": 0.0,
+      "stale_gt_15s_rate": 0.0011,
+      "coarse_hacc_gt_150m_rate": 0.0,
+      "off_track_gt_150m_rate": 1.0
+    },
+    "by_accuracy_tier": {
+      "ten_m": {
+        "count": 875,
+        "effective_duration_s": 3430.5,
+        "rate_per_min": 15.3,
+        "hAcc_m": {
+          "count": 875,
+          "min": 2.2913,
+          "p50": 2.8085,
+          "p90": 5.5959,
+          "p95": 6.6247,
+          "max": 7.8924,
+          "mean": 3.4334
+        },
+        "lag_ms": {
+          "count": 875,
+          "min": 4.0,
+          "p50": 11.0,
+          "p90": 15.0,
+          "p95": 26.0,
+          "max": 24523.0,
+          "mean": 45.0366
+        },
+        "cross_track_m": {
+          "count": 875,
+          "min": 377.594,
+          "p50": 377.6005,
+          "p90": 377.6016,
+          "p95": 377.6018,
+          "max": 377.6018,
+          "mean": 377.5997
+        },
+        "nearest_station_along_m": {
+          "count": 875,
+          "min": 496.2416,
+          "p50": 496.2535,
+          "p90": 496.2557,
+          "p95": 496.2564,
+          "max": 496.2567,
+          "mean": 496.2527
+        },
+        "nearest_station_2d_m": {
+          "count": 875,
+          "min": 592.7926,
+          "p50": 592.8055,
+          "p90": 592.8064,
+          "p95": 592.8065,
+          "max": 592.8066,
+          "mean": 592.804
+        },
+        "usable_anchor_count": 0,
+        "usable_anchor_rate": 0.0,
+        "station_anchor_hit_count": 0,
+        "station_anchor_hit_rate": 0.0,
+        "stale_gt_15s_rate": 0.0011,
+        "coarse_hacc_gt_150m_rate": 0.0,
+        "off_track_gt_150m_rate": 1.0
+      }
+    },
+    "station_stop_windows": {
+      "evaluated_stops": 0,
+      "hit_stops": 0,
+      "hit_rate": null,
+      "by_tier": {},
+      "per_stop": []
+    }
+  },
+  "imu_features": {
+    "available": true,
+    "estimated_fs_hz": 49.85,
+    "nyquist_hz": 24.93,
+    "fft_window_n": 64,
+    "fft_df_hz": 0.779,
+    "frame_count_1s": 3420,
+    "overall": {
+      "frame_count": 3420,
+      "horiz_env_lp_ms2": {
+        "count": 3420,
+        "min": 0.0073,
+        "p50": 0.0107,
+        "p90": 0.0173,
+        "p95": 0.0241,
+        "max": 1.2507,
+        "mean": 0.0163
+      },
+      "horiz_band_01_08_rms_ms2": {
+        "count": 3420,
+        "min": 0.0001,
+        "p50": 0.0011,
+        "p90": 0.0059,
+        "p95": 0.0157,
+        "max": 1.4878,
+        "mean": 0.0083
+      },
+      "gyro_rms_rads": {
+        "count": 3420,
+        "min": 0.0012,
+        "p50": 0.0015,
+        "p90": 0.0028,
+        "p95": 0.0062,
+        "max": 2.5918,
+        "mean": 0.0083
+      },
+      "high_interference_ratio": 0.0029,
+      "mean_soft_imu_weight": 0.9955,
+      "band_08_2_rms": {
+        "count": 3420,
+        "min": 0.0004,
+        "p50": 0.002,
+        "p90": 0.0037,
+        "p95": 0.0054,
+        "max": 2.0905,
+        "mean": 0.0051
+      },
+      "band_2_5_rms": {
+        "count": 3420,
+        "min": 0.002,
+        "p50": 0.0051,
+        "p90": 0.0117,
+        "p95": 0.0165,
+        "max": 1.9956,
+        "mean": 0.0109
+      },
+      "band_5_12_rms": {
+        "count": 3420,
+        "min": 0.0037,
+        "p50": 0.0071,
+        "p90": 0.0155,
+        "p95": 0.0246,
+        "max": 1.1697,
+        "mean": 0.0146
+      },
+      "band_12_18_rms": {
+        "count": 3420,
+        "min": 0.0037,
+        "p50": 0.0078,
+        "p90": 0.0181,
+        "p95": 0.0302,
+        "max": 1.1934,
+        "mean": 0.0152
+      },
+      "band_18_30_rms": {
+        "available": false,
+        "reason": "nyquist=24.9Hz"
+      }
+    },
+    "by_gt_state": {
+      "station_dwell": {
+        "frame_count": 0
+      },
+      "running_segment": {
+        "frame_count": 0
+      },
+      "tunnel_stop": {
+        "frame_count": 0
+      },
+      "launch_12s": {
+        "frame_count": 0
+      },
+      "brake_12s": {
+        "frame_count": 0
+      }
+    },
+    "running_vs_dwell_separation": {},
+    "running_vs_dwell_separation_clean": {
+      "filter": "gyro_rms<=0.25 & no_step & 3s_boundary_trim",
+      "clean_dwell_frames": 0,
+      "clean_run_frames": 0,
+      "bands": {}
+    }
+  },
+  "ground_truth": {
+    "raw_count": 0,
+    "in_file_count": 0,
+    "external_count": 0,
+    "undo_count": 0,
+    "undone_count": 0,
+    "effective_state_events": 0,
+    "amap_alert_count": 0,
+    "station_dwells": [],
+    "running_segments": [],
+    "tunnel_stops": [],
+    "amap_alerts": []
+  }
+}
