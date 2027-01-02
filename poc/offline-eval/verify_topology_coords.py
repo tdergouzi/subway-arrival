@@ -122,6 +122,10 @@ def verify_topology(
         ("上海火车站", "L1", "L34", 380.0),
         ("虹口足球场", "L34", "L8", 200.0),
         ("中山公园", "L34", "L2", 200.0),
+        ("曲阜路", "L8", "L12", 150.0),
+        ("汉中路", "L1", "L12", 150.0),
+        ("南京西路", "L2", "L12", 150.0),
+        ("陕西南路", "L1", "L12", 220.0),
     ]
     for name, l_a, l_b, max_expected_m in transfer_pairs:
         st_a = topo.get_station(l_a, name)

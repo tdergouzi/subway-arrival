@@ -1,14 +1,15 @@
 {
-  "schema_version": "1.3",
+  "schema_version": "1.4",
   "coord_sys": "WGS-84",
   "city": "Shanghai",
-  "updated_at": "2026-12-31",
+  "updated_at": "2027-01-02",
   "notes": [
     "All station coordinates strictly use WGS-84 (sourced from OSM/Wikidata and cross-verified against official track chainage, M2 P5 iPhone ground-truth WGS-84 fix at Hongkou Football Stadium L8, and M3-A 2026-12-29/31 GNSS logs).",
     "Never mix GCJ-02 coordinates from Amap/Baidu/Apple China maps (Shanghai GCJ-02 offset is ~480m ESE).",
     "v1.1 (T4.1-b): Added optional segment waypoints for curved elevated track projection on L34, refined L34 Hongkou Football Stadium / Shanghai Railway Station / Dongbaoxing Rd platform coordinates, and conservatively updated L8 peak run-time priors.",
     "v1.2 (M3-A Batch 2): Extended L34 westward (中山公园↔上海火车站, 5 new elevated stations + curve waypoints verified by 12-31 GNSS) and promoted L2 (中山公园↔人民广场, 5 deep-underground stations) from placeholder to active_poc.",
-    "v1.3 (M4-A): Conservatively calibrated offpeak dwell priors uniformly by station class (regular: 36±11s max 70s, standard transfer: 38±12s, core mega-hub: 42±12s) based on 4-line offpeak field observations (36-54s regular dwells) without per-station overfitting."
+    "v1.3 (M4-A): Conservatively calibrated offpeak dwell priors uniformly by station class (regular: 36±11s max 70s, standard transfer: 38±12s, core mega-hub: 42±12s) based on 4-line offpeak field observations (36-54s regular dwells) without per-station overfitting.",
+    "v1.4 (M3-B Holdout Map Extension): Extended L1 southward by 3 underground stations (常熟路↔陕西南路↔一大会址·黄陂南路↔人民广场, WGS-84 verified against 01-02 field fixes) and added active_poc line L12 (天潼路↔曲阜路↔汉中路↔南京西路↔陕西南路, cross-verified against L8/L1/L2 transfer hubs); zero changes to existing v1.3 segments or priors."
   ],
   "defaults": {
     "short_segment_threshold_s": 100,
@@ -37,15 +38,99 @@
         "1号线"
       ],
       "status": "active_poc",
-      "coverage": "人民广场 ↔ 彭浦新村（覆盖老线地下↔高架出入口转换、市中心极短区间、人民广场换乘大站）",
+      "coverage": "常熟路 ↔ 陕西南路 ↔ 一大会址·黄陂南路 ↔ 人民广场 ↔ 彭浦新村（覆盖老线地下↔高架出入口转换、市中心极短区间、人民广场/陕西南路换乘大站）",
       "train_characteristics": "老旧A型车为主（部分增购新车），老车机械抖动显著，适合验证100Hz轮轨多频带鲁棒性",
       "shared_corridor_notes": "单线独立运行；上海马戏城—汶水路区间由地下爬坡出地面进入共和新路高架段",
       "stations": [
         {
+          "station_id": "L1_常熟路",
+          "name": "常熟路",
+          "en_name": "Changshu Road",
+          "order": 0,
+          "lat": 31.21517,
+          "lon": 121.44649,
+          "coord_source": "wikidata_osm_wgs84",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": [
+            "L1",
+            "L7"
+          ],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 42,
+            "peak_std": 12,
+            "offpeak_nominal": 38,
+            "offpeak_std": 12,
+            "max_s": 90
+          },
+          "shared_lines": [
+            "L1"
+          ],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L1_陕西南路",
+          "name": "陕西南路",
+          "en_name": "South Shaanxi Road (L1 Underground)",
+          "order": 1,
+          "lat": 31.219767,
+          "lon": 121.456446,
+          "coord_source": "wgs84_verified_field_0102",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": [
+            "L1",
+            "L10",
+            "L12"
+          ],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 48,
+            "peak_std": 14,
+            "offpeak_nominal": 42,
+            "offpeak_std": 12,
+            "max_s": 90
+          },
+          "shared_lines": [
+            "L1"
+          ],
+          "is_branch_junction": false,
+          "note": "距01-02实测站台WGS-84锚点(31.219410, 121.455883)仅66.7m"
+        },
+        {
+          "station_id": "L1_一大会址·黄陂南路",
+          "name": "一大会址·黄陂南路",
+          "en_name": "Site of the First CPC National Congress · South Huangpi Road",
+          "order": 2,
+          "lat": 31.225295,
+          "lon": 121.468655,
+          "coord_source": "wikidata_osm_wgs84_verified_0102",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": [
+            "L1",
+            "L14"
+          ],
+          "is_major_transfer": false,
+          "dwell_s": {
+            "peak_nominal": 34,
+            "peak_std": 9,
+            "offpeak_nominal": 36,
+            "offpeak_std": 11,
+            "max_s": 70
+          },
+          "shared_lines": [
+            "L1"
+          ],
+          "is_branch_junction": false,
+          "note": "距01-02实测站台WGS-84锚点(31.224464, 121.468717)仅92.6m"
+        },
+        {
           "station_id": "L1_人民广场",
           "name": "人民广场",
           "en_name": "People's Square",
-          "order": 0,
+          "order": 3,
           "lat": 31.235018,
           "lon": 121.469364,
           "coord_source": "wgs84_verified_via_track_chainage",
@@ -73,7 +158,7 @@
           "station_id": "L1_新闸路",
           "name": "新闸路",
           "en_name": "Xinzha Road",
-          "order": 1,
+          "order": 4,
           "lat": 31.24056,
           "lon": 121.46306,
           "coord_source": "osm_wgs84",
@@ -97,7 +182,7 @@
           "station_id": "L1_汉中路",
           "name": "汉中路",
           "en_name": "Hanzhong Road",
-          "order": 2,
+          "order": 5,
           "lat": 31.24361,
           "lon": 121.45417,
           "coord_source": "osm_wgs84",
@@ -125,7 +210,7 @@
           "station_id": "L1_上海火车站",
           "name": "上海火车站",
           "en_name": "Shanghai Railway Station (L1 South Square)",
-          "order": 3,
+          "order": 6,
           "lat": 31.249813,
           "lon": 121.450979,
           "coord_source": "wgs84_verified_via_track_chainage",
@@ -154,7 +239,7 @@
           "station_id": "L1_中山北路",
           "name": "中山北路",
           "en_name": "North Zhongshan Road",
-          "order": 4,
+          "order": 7,
           "lat": 31.26111,
           "lon": 121.45444,
           "coord_source": "osm_wgs84",
@@ -178,7 +263,7 @@
           "station_id": "L1_延长路",
           "name": "延长路",
           "en_name": "Yanchang Road",
-          "order": 5,
+          "order": 8,
           "lat": 31.27306,
           "lon": 121.45083,
           "coord_source": "osm_wgs84",
@@ -202,7 +287,7 @@
           "station_id": "L1_上海马戏城",
           "name": "上海马戏城",
           "en_name": "Shanghai Circus World",
-          "order": 6,
+          "order": 9,
           "lat": 31.28118,
           "lon": 121.44754,
           "coord_source": "osm_wgs84",
@@ -227,7 +312,7 @@
           "station_id": "L1_汶水路",
           "name": "汶水路",
           "en_name": "Wenshui Road",
-          "order": 7,
+          "order": 10,
           "lat": 31.29444,
           "lon": 121.44556,
           "coord_source": "osm_wgs84",
@@ -251,7 +336,7 @@
           "station_id": "L1_彭浦新村",
           "name": "彭浦新村",
           "en_name": "Pengpu Xincun",
-          "order": 8,
+          "order": 11,
           "lat": 31.30806,
           "lon": 121.44417,
           "coord_source": "osm_wgs84",
@@ -273,6 +358,60 @@
         }
       ],
       "segments": [
+        {
+          "segment_id": "L1_常熟路__陕西南路",
+          "from_station": "常熟路",
+          "to_station": "陕西南路",
+          "distance_m": 1140,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 108,
+            "peak_std": 14,
+            "offpeak_nominal": 100,
+            "offpeak_std": 10
+          },
+          "is_short_segment": false,
+          "shared_lines": [
+            "L1"
+          ],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L1_陕西南路__一大会址·黄陂南路",
+          "from_station": "陕西南路",
+          "to_station": "一大会址·黄陂南路",
+          "distance_m": 1380,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 118,
+            "peak_std": 15,
+            "offpeak_nominal": 110,
+            "offpeak_std": 10
+          },
+          "is_short_segment": false,
+          "shared_lines": [
+            "L1"
+          ],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L1_一大会址·黄陂南路__人民广场",
+          "from_station": "一大会址·黄陂南路",
+          "to_station": "人民广场",
+          "distance_m": 1180,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 110,
+            "peak_std": 14,
+            "offpeak_nominal": 102,
+            "offpeak_std": 10
+          },
+          "is_short_segment": false,
+          "shared_lines": [
+            "L1"
+          ],
+          "express_skip_allowed": false
+        },
         {
           "segment_id": "L1_人民广场__新闸路",
           "from_station": "人民广场",
@@ -1466,6 +1605,234 @@
       ],
       "stations": [],
       "segments": [],
+      "express_edges": []
+    },
+    "L12": {
+      "line_id": "L12",
+      "name": "上海地铁12号线",
+      "aliases": [
+        "L12",
+        "12",
+        "12号线"
+      ],
+      "status": "active_poc",
+      "coverage": "天潼路 ↔ 曲阜路 ↔ 汉中路 ↔ 南京西路 ↔ 陕西南路（市中心全地下深埋换乘干线，M3-B 跨线盲测验证）",
+      "train_characteristics": "6节A型车（较新车型），全地下深埋，市中心连续换乘枢纽区段",
+      "shared_corridor_notes": "全地下独立运行；曲阜路接L8、汉中路接L1/L13、南京西路接L2/L13、陕西南路接L1/L10",
+      "stations": [
+        {
+          "station_id": "L12_天潼路",
+          "name": "天潼路",
+          "en_name": "Tiantong Road",
+          "order": 0,
+          "lat": 31.24528,
+          "lon": 121.47722,
+          "coord_source": "wikidata_osm_wgs84",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": [
+            "L10",
+            "L12"
+          ],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 42,
+            "peak_std": 12,
+            "offpeak_nominal": 38,
+            "offpeak_std": 12,
+            "max_s": 90
+          },
+          "shared_lines": [
+            "L12"
+          ],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L12_曲阜路",
+          "name": "曲阜路",
+          "en_name": "Qufu Road (L12 Underground)",
+          "order": 1,
+          "lat": 31.24495,
+          "lon": 121.4673,
+          "coord_source": "osm_wgs84_verified_transfer",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": [
+            "L8",
+            "L12"
+          ],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 42,
+            "peak_std": 12,
+            "offpeak_nominal": 38,
+            "offpeak_std": 12,
+            "max_s": 90
+          },
+          "shared_lines": [
+            "L12"
+          ],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L12_汉中路",
+          "name": "汉中路",
+          "en_name": "Hanzhong Road (L12 Underground)",
+          "order": 2,
+          "lat": 31.24395,
+          "lon": 121.45455,
+          "coord_source": "osm_wgs84_verified_transfer",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": [
+            "L1",
+            "L12",
+            "L13"
+          ],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 42,
+            "peak_std": 12,
+            "offpeak_nominal": 38,
+            "offpeak_std": 12,
+            "max_s": 90
+          },
+          "shared_lines": [
+            "L12"
+          ],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L12_南京西路",
+          "name": "南京西路",
+          "en_name": "West Nanjing Road (L12 Underground)",
+          "order": 3,
+          "lat": 31.2321,
+          "lon": 121.4563,
+          "coord_source": "osm_wgs84_verified_transfer",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": [
+            "L2",
+            "L12",
+            "L13"
+          ],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 48,
+            "peak_std": 13,
+            "offpeak_nominal": 42,
+            "offpeak_std": 12,
+            "max_s": 90
+          },
+          "shared_lines": [
+            "L12"
+          ],
+          "is_branch_junction": false
+        },
+        {
+          "station_id": "L12_陕西南路",
+          "name": "陕西南路",
+          "en_name": "South Shaanxi Road (L12 Underground)",
+          "order": 4,
+          "lat": 31.2188,
+          "lon": 121.4557,
+          "coord_source": "osm_wgs84_verified_transfer",
+          "morphology": "underground",
+          "is_transfer": true,
+          "transfer_lines": [
+            "L1",
+            "L10",
+            "L12"
+          ],
+          "is_major_transfer": true,
+          "dwell_s": {
+            "peak_nominal": 48,
+            "peak_std": 14,
+            "offpeak_nominal": 42,
+            "offpeak_std": 12,
+            "max_s": 90
+          },
+          "shared_lines": [
+            "L12"
+          ],
+          "is_branch_junction": false
+        }
+      ],
+      "segments": [
+        {
+          "segment_id": "L12_天潼路__曲阜路",
+          "from_station": "天潼路",
+          "to_station": "曲阜路",
+          "distance_m": 1050,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 105,
+            "peak_std": 14,
+            "offpeak_nominal": 98,
+            "offpeak_std": 10
+          },
+          "is_short_segment": false,
+          "shared_lines": [
+            "L12"
+          ],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L12_曲阜路__汉中路",
+          "from_station": "曲阜路",
+          "to_station": "汉中路",
+          "distance_m": 1280,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 118,
+            "peak_std": 15,
+            "offpeak_nominal": 110,
+            "offpeak_std": 11
+          },
+          "is_short_segment": false,
+          "shared_lines": [
+            "L12"
+          ],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L12_汉中路__南京西路",
+          "from_station": "汉中路",
+          "to_station": "南京西路",
+          "distance_m": 1400,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 128,
+            "peak_std": 16,
+            "offpeak_nominal": 118,
+            "offpeak_std": 12
+          },
+          "is_short_segment": false,
+          "shared_lines": [
+            "L12"
+          ],
+          "express_skip_allowed": false
+        },
+        {
+          "segment_id": "L12_南京西路__陕西南路",
+          "from_station": "南京西路",
+          "to_station": "陕西南路",
+          "distance_m": 1540,
+          "morphology": "underground",
+          "run_time_s": {
+            "peak_nominal": 136,
+            "peak_std": 16,
+            "offpeak_nominal": 126,
+            "offpeak_std": 12
+          },
+          "is_short_segment": false,
+          "shared_lines": [
+            "L12"
+          ],
+          "express_skip_allowed": false
+        }
+      ],
       "express_edges": []
     }
   }

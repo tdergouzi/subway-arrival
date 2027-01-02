@@ -6,7 +6,8 @@
     "Declarative manifest for Phase 0 offline evaluation (dev / holdout split, posture overrides, and exclusion of preflight/transfer/single-hop/modeB logs).",
     "effective_posture corrects iPhone 15 Pro Max Pocket Detection hardware artifacts on 12-29 trips where 0934_L34 / 1836_L8 / 1852_L1 were tagged as pocket in meta.",
     "2026-12-31 Batch 2 adds 4 multi-station trips (1058_L1, 1134_L34, 1156_L2, 1213_L8; all offpeak/old/hand, 15 new targets across 4 lines) + 1 single-hop hundred_m probe (1125_L34).",
-    "2026-12-31 post-freeze (after commit 44128de) adds Mode B1x2 (110.2 min dark), Mode B2x2 (56.6 min video), and first 3 M3-B holdout evening-peak pocket trips (1231_1803_L8, 1231_1818_L1, 1231_1852_L1; 9 downstream targets)."
+    "2026-12-31 post-freeze (after commit 44128de) adds Mode B1x2 (110.2 min dark), Mode B2x2 (56.6 min video), and first 3 M3-B holdout evening-peak pocket trips (1231_1803_L8, 1231_1818_L1, 1231_1852_L1; 9 downstream targets).",
+    "2027-01-02 adds final M3-B holdout trips: 0102_1614_L12 (brand-new unseen line L12, new train, hand, 3 targets) and 0102_1820_L1 (12-station 31.4m L1 full run, old train, hand, 10 targets with 3+ real tunnel stops/delays) + 1 single-hop probe (0102_1632_L1_single_hop), bringing holdout to 5 multi-station trips / 22 targets across L1/L8/L12, hand+pocket, new+old."
   ],
   "trips": [
     {
@@ -173,6 +174,51 @@
       "effective_posture": "pocket",
       "train_type": "old",
       "notes": "M3-B 独立盲测（冻结后采数）；L1 跨年夜大客流晚高峰老车型7站真裤兜（行车置兜内、到站掏出解锁打标，锁屏 29.9%，5地下+2高架，含2个<100s极短区间与真实+26~35s晚高峰延误），13 GT 精准。"
+    },
+    {
+      "trip_id": "0102_1614_L12",
+      "file": "trip_20270102_1614_ios_L12_modeA_pocket.jsonl",
+      "include": true,
+      "role": "commute_trip",
+      "split": "holdout",
+      "line": "L12",
+      "start_station": "天潼路",
+      "end_station": "陕西南路",
+      "period": "peak",
+      "meta_posture": "pocket",
+      "effective_posture": "hand",
+      "train_type": "new",
+      "notes": "M3-B 独立盲测（全新未见线路 L12 跨线泛化，开录为 pocket 途中修正 end_posture=hand，锁屏 27.3%，全地下5站0可用锚点，新车型，9 GT 完整）。"
+    },
+    {
+      "trip_id": "0102_1820_L1",
+      "file": "trip_20270102_1820_ios_L1_modeA_hand.jsonl",
+      "include": true,
+      "role": "commute_trip",
+      "split": "holdout",
+      "line": "L1",
+      "start_station": "常熟路",
+      "end_station": "彭浦新村",
+      "period": "peak",
+      "meta_posture": "hand",
+      "effective_posture": "hand",
+      "train_type": "old",
+      "notes": "M3-B 独立盲测终极压测（L1 12站31.4分钟全段，老车型手持，含人民广场->新闸路/中山北路->延长路/延长路->上海马戏城/汶水路->彭浦新村多段真实隧道临停与大延误，27 GT 完整）。"
+    },
+    {
+      "trip_id": "0102_1632_L1_single_hop",
+      "file": "trip_20270102_1632_ios_L1_modeA_hand.jsonl",
+      "include": false,
+      "role": "single_hop_anchor_probe",
+      "split": "excluded",
+      "line": "L1",
+      "start_station": "陕西南路",
+      "end_station": "常熟路",
+      "period": "peak",
+      "meta_posture": "hand",
+      "effective_posture": "hand",
+      "train_type": "old",
+      "notes": "L1 单区间短途（陕西南路→常熟路，0个k>=2节点B目标站），已用于核验陕西南路站台 WGS-84 坐标。"
     },
     {
       "trip_id": "1231_1505_B1_dark",
